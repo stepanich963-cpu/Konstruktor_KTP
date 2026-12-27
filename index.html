@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Конструктор КТП з інформатики (НУШ)</title>
+
+  <!-- Google Fonts: Inter (Cyrillic support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            nush: {
+              50: '#f0f5fa',
+              100: '#dce6f1',
+              200: '#bdd0e6',
+              300: '#8fb1d4',
+              400: '#5b8bbf',
+              500: '#4472c4',
+              600: '#2f5496',
+              700: '#1f4e78',
+              800: '#1a3b5c',
+              900: '#142c44',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- SheetJS with cell styling support (xlsx-js-style CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f4f7fb;
+      color: #1e293b;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #eef2f7; }
+    ::-webkit-scrollbar-thumb { background: #b6c4d6; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8fa3bd; }
+
+    /* Editable table cells */
+    .editable-cell {
+      outline: none;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 1.5rem;
+      border-radius: 4px;
+      padding: 3px 5px;
+    }
+    .editable-cell:hover {
+      background-color: rgba(68, 114, 196, 0.06);
+    }
+    .editable-cell:focus {
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2px #4472c4;
+    }
+    .editable-cell[data-empty-hw="true"] {
+      background-color: #fffbeb;
+      box-shadow: inset 0 0 0 1px #fcd34d;
+    }
+    .editable-cell[data-empty-hw="true"]:focus {
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2px #f59e0b;
+    }
+
+    /* GR pill toggles inside table */
+    .gr-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+      border: 1px solid transparent;
+    }
+    .gr-pill-inactive {
+      background-color: #f1f5f9;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+    }
+    .gr-pill-inactive:hover {
+      background-color: #e2e8f0;
+      color: #475569;
+    }
+    .gr-1-active { background-color: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .gr-2-active { background-color: #dcfce7; color: #15803d; border-color: #86efac; }
+    .gr-3-active { background-color: #ede9fe; color: #6d28d9; border-color: #c4b5fd; }
+    .gr-4-active { background-color: #fef3c7; color: #b45309; border-color: #fcd34d; }
+
+    /* Sticky table header */
+    .ktp-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    /* Weekday pill checkboxes */
+    .weekday-pill input:checked + span {
+      background-color: #1f4e78;
+      color: #ffffff;
+      border-color: #1f4e78;
+      box-shadow: 0 1px 2px rgba(31, 78, 120, 0.25);
+    }
+
+    /* Loading spinner */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* Toast slide-in */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-in { animation: toastIn 0.2s ease-out; }
+
+    /* Print Styles (@media print) */
+    .print-only { display: none; }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm 8mm 10mm 8mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 8.5pt !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      #app-shell, #main-workspace, #table-card, #table-scroll-wrap {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        max-height: none !important;
+        background: transparent !important;
+      }
+
+      .ktp-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+        font-size: 7.5pt !important;
+        line-height: 1.25 !important;
+      }
+
+      .ktp-table thead {
+        display: table-header-group !important;
+      }
+
+      .ktp-table thead th {
+        position: static !important;
+        background-color: #dce6f1 !important;
+        color: #0f172a !important;
+        border: 0.7pt solid #334155 !important;
+        padding: 4px 4px !important;
+        font-size: 7.5pt !important;
+        font-weight: 700 !important;
+      }
+
+      .ktp-table tbody tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      .ktp-table tbody td {
+        border: 0.6pt solid #475569 !important;
+        padding: 3px 4px !important;
+        vertical-align: top !important;
+        background-color: transparent !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+      }
+
+      .ktp-table tbody tr.row-vacation td {
+        background-color: #fff8dc !important;
+        font-weight: 600 !important;
+      }
+
+      .ktp-table tbody tr.row-semester td {
+        background-color: #e6eef7 !important;
+        font-weight: 700 !important;
+        text-align: center !important;
+      }
+
+      .editable-cell {
+        padding: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        min-height: 0 !important;
+      }
+
+      .gr-print-text {
+        display: inline !important;
+        font-weight: 700 !important;
+        font-size: 7.5pt !important;
+      }
+
+      .gr-interactive-wrap {
+        display: none !important;
+      }
+
+      .col-actions {
+        display: none !important;
+      }
+
+      .date-weekday-hint {
+        display: none !important;
+      }
+
+      .print-signatures {
+        margin-top: 12mm;
+        display: flex !important;
+        justify-content: space-between;
+        font-size: 9pt;
+        break-inside: avoid;
+      }
+    }
+
+    .gr-print-text { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header Bar (no-print) -->
+  <header class="no-print bg-nush-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-[1920px] mx-auto px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3">
+        <button id="btn-toggle-sidebar" title="Показати / сховати панель налаштувань"
+          class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight flex items-center gap-2">
+            <span>Конструктор КТП з інформатики</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider bg-sky-400/25 text-sky-100 border border-sky-300/40 px-2 py-0.5 rounded-full">НУШ</span>
+          </h1>
+          <p class="text-[11px] text-slate-300 hidden sm:block">Автоматичний розрахунок дат · Методична ШІ-генерація (Gemini) · Редагування · Експорт у Excel та PDF</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="autosave-indicator" class="text-[11px] text-slate-200 bg-white/10 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+          <span id="autosave-text">Автозбереження увімкнено</span>
+        </span>
+        <button id="btn-export-xlsx-top"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Завантажити Excel (.xlsx)</span>
+        </button>
+        <button id="btn-print-top"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium border border-white/20 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Друк / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="flex-1 flex flex-col lg:flex-row max-w-[1920px] w-full mx-auto">
+
+    <!-- Left Settings Sidebar (no-print) -->
+    <aside id="settings-sidebar"
+      class="no-print w-full lg:w-[375px] xl:w-[395px] shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 p-4 space-y-4 overflow-y-auto lg:max-h-[calc(100vh-58px)] lg:sticky lg:top-[58px]">
+
+      <!-- Section 1: Gemini API -->
+      <section class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-nush-700 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-nush-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
+            <span>Інтеграція з Gemini API</span>
+          </h2>
+          <span id="api-status-dot" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Не задано</span>
+        </div>
+
+        <div>
+          <label for="api-key" class="block text-xs font-medium text-slate-600 mb-1">API-ключ (зберігається локально)</label>
+          <div class="flex gap-1.5">
+            <input id="api-key" type="password" autocomplete="off" placeholder="AIza..."
+              class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
+            <button id="btn-toggle-key" type="button" title="Показати/сховати ключ"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-xs">
+              👁
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="api-model" class="block text-xs font-medium text-slate-600 mb-1">Модель Gemini</label>
+          <select id="api-model"
+            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none">
+            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (рекомендовано)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (для наявних користувачів)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (для наявних користувачів)</option>
+            <option value="custom">Інша модель (ввести вручну)</option>
+          </select>
+          <input id="api-model-custom" type="text" placeholder="Наприклад: gemini-3.5-flash-lite"
+            class="hidden mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
+        </div>
+        <p class="text-[10.5px] leading-snug text-slate-500">Ключ не передається нікуди, окрім офіційного API Google, і зберігається лише у <code>localStorage</code> вашого браузера.</p>
+      </section>
+
+      <!-- Section 2: Curriculum Parameters -->
+      <section class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-3 shadow-sm">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-nush-700 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-nush-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Навчальні параметри</span>
+        </h2>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="cfg-grade" class="block text-xs font-medium text-slate-600 mb-1">Клас</label>
+            <select id="cfg-grade"
+              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none">
+              <optgroup label="НУШ (основний акцент: 5–9 класи)">
+                <option value="5" selected>5 клас (НУШ)</option>
+                <option value="6">6 клас (НУШ)</option>
+                <option value="7">7 клас (НУШ)</option>
+                <option value="8">8 клас (НУШ)</option>
+                <option value="9">9 клас (НУШ)</option>
+              </optgroup>
+              <optgroup label="Початкова школа (2–4 класи)">
+                <option value="2">2 клас</option>
+                <option value="3">3 клас</option>
+                <option value="4">4 клас</option>
+              </optgroup>
+              <optgroup label="Старша школа (10–11 класи)">
+                <option value="10">10 клас</option>
+                <option value="11">11 клас</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label for="cfg-year" class="block text-xs font-medium text-slate-600 mb-1">Навчальний рік</label>
+            <input id="cfg-year" type="text" value="2026/2027"
+              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="cfg-program" class="block text-xs font-medium text-slate-600 mb-1">Модельна навчальна програма</label>
+          <select id="cfg-program"
+            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none">
+            <option value="ryvkind">Й. Я. Ривкінд, Т. І. Лисенко, Л. А. Чернікова, В. В. Шакотько</option>
+            <option value="morze">Н. В. Морзе, О. В. Барна</option>
+            <option value="zavadskyi">І. О. Завадський, І. В. Стеценко, Г. М. Левченко</option>
+            <option value="bondarenko">О. О. Бондаренко, В. В. Ластовецький, О. П. Пилипчук, Є. А. Шестопалов</option>
+            <option value="korshunova">О. В. Коршунова, І. О. Завадський</option>
+            <option value="ovcharuk">О. В. Овчарук, І. М. Іванюк та ін.</option>
+            <option value="custom">Інша програма (ввести вручну)</option>
+          </select>
+          <input id="cfg-program-custom" type="text" placeholder="Введіть авторів / назву програми"
+            class="hidden mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
+        </div>
+
+        <div>
+          <label for="cfg-textbook" class="block text-xs font-medium text-slate-600 mb-1">Підручник (за потреби уточніть)</label>
+          <input id="cfg-textbook" type="text" placeholder="Наприклад: Інформатика. 5 клас (Й. Я. Ривкінд та ін.)"
+            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Навчальне навантаження (год/тиждень)</label>
+          <div class="grid grid-cols-3 gap-1.5" id="hours-selector">
+            <label class="cursor-pointer">
+              <input type="radio" name="hoursPerWeek" value="1" class="sr-only peer" />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 peer-checked:bg-nush-700 peer-checked:text-white peer-checked:border-nush-700 transition">1 год</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="hoursPerWeek" value="1.5" class="sr-only peer" checked />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 peer-checked:bg-nush-700 peer-checked:text-white peer-checked:border-nush-700 transition">1,5 год</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="hoursPerWeek" value="2" class="sr-only peer" />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 peer-checked:bg-nush-700 peer-checked:text-white peer-checked:border-nush-700 transition">2 год</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="cfg-teacher" class="block text-xs font-medium text-slate-600 mb-1">Учитель (для друку)</label>
+            <input id="cfg-teacher" type="text" placeholder="ПІБ учителя"
+              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
+          </div>
+          <div>
+            <label for="cfg-school" class="block text-xs font-medium text-slate-600 mb-1">Заклад освіти</label>
+            <input id="cfg-school" type="text" placeholder="Назва школи / ліцею"
+              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Calendar Schedule -->
+      <section class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-3 shadow-sm">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-nush-700 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-nush-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Календарний графік</span>
+        </h2>
+
+        <!-- Semester I -->
+        <div class="rounded-lg bg-slate-50 border border-slate-200 p-2.5 space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-700">I семестр</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="cfg-sem1-start" class="block text-[10.5px] text-slate-500 mb-0.5">Початок</label>
+              <input id="cfg-sem1-start" type="date" value="2026-09-01"
+                class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs focus:border-nush-500 outline-none" />
+            </div>
+            <div>
+              <label for="cfg-sem1-end" class="block text-[10.5px] text-slate-500 mb-0.5">Кінець</label>
+              <input id="cfg-sem1-end" type="date" value="2026-12-25"
+                class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs focus:border-nush-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Semester II -->
+        <div class="rounded-lg bg-slate-50 border border-slate-200 p-2.5 space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-700">II семестр</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="cfg-sem2-start" class="block text-[10.5px] text-slate-500 mb-0.5">Початок</label>
+              <input id="cfg-sem2-start" type="date" value="2027-01-11"
+                class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs focus:border-nush-500 outline-none" />
+            </div>
+            <div>
+              <label for="cfg-sem2-end" class="block text-[10.5px] text-slate-500 mb-0.5">Кінець</label>
+              <input id="cfg-sem2-end" type="date" value="2027-05-28"
+                class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs focus:border-nush-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekdays -->
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Дні тижня проведення уроків</label>
+          <div class="grid grid-cols-5 gap-1.5" id="weekday-checks">
+            <label class="weekday-pill cursor-pointer">
+              <input type="checkbox" value="1" class="sr-only" checked />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 transition">Пн</span>
+            </label>
+            <label class="weekday-pill cursor-pointer">
+              <input type="checkbox" value="2" class="sr-only" checked />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 transition">Вт</span>
+            </label>
+            <label class="weekday-pill cursor-pointer">
+              <input type="checkbox" value="3" class="sr-only" />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 transition">Ср</span>
+            </label>
+            <label class="weekday-pill cursor-pointer">
+              <input type="checkbox" value="4" class="sr-only" />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 transition">Чт</span>
+            </label>
+            <label class="weekday-pill cursor-pointer">
+              <input type="checkbox" value="5" class="sr-only" />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 transition">Пт</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 1.5h alternating-week settings -->
+        <div id="biweekly-panel" class="rounded-lg border border-sky-200 bg-sky-50/80 p-2.5 space-y-2">
+          <div class="text-[11px] font-bold text-nush-700 flex items-center justify-between">
+            <span>Налаштування 0,5 год (через тиждень)</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="cfg-biweekly-day" class="block text-[10.5px] text-slate-600 mb-0.5">День через тиждень</label>
+              <select id="cfg-biweekly-day"
+                class="w-full rounded-md border border-sky-300 bg-white px-2 py-1 text-xs focus:border-nush-500 outline-none">
+                <option value="1">Пн</option>
+                <option value="2">Вт</option>
+              </select>
+            </div>
+            <div>
+              <label for="cfg-biweekly-parity" class="block text-[10.5px] text-slate-600 mb-0.5">Починаючи з</label>
+              <select id="cfg-biweekly-parity"
+                class="w-full rounded-md border border-sky-300 bg-white px-2 py-1 text-xs focus:border-nush-500 outline-none">
+                <option value="1">2-го тижня (знаменник)</option>
+                <option value="0">1-го тижня (чисельник)</option>
+              </select>
+            </div>
+          </div>
+          <div id="biweekly-preview" class="text-[10.5px] text-sky-900/80 leading-snug"></div>
+        </div>
+
+        <!-- Vacations -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-slate-600">Періоди канікул</label>
+            <button id="btn-add-vacation" type="button"
+              class="text-[11px] font-semibold text-nush-600 hover:text-nush-800 hover:underline">+ Додати інтервал</button>
+          </div>
+          <div id="vacations-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Live date calculation preview -->
+        <div id="schedule-summary-box" class="rounded-lg bg-nush-50 border border-nush-200 p-2.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-nush-800">
+            <span>Розраховано уроків:</span>
+            <span id="preview-total" class="text-sm font-bold text-nush-700">0 год</span>
+          </div>
+          <div class="mt-1 flex items-center justify-between text-[11px] text-nush-700">
+            <span>I семестр: <strong id="preview-sem1">0</strong></span>
+            <span>II семестр: <strong id="preview-sem2">0</strong></span>
+          </div>
+          <div id="schedule-warning" class="hidden mt-1.5 text-[11px] font-medium text-amber-800 bg-amber-100 border border-amber-300 rounded-md px-2 py-1"></div>
+        </div>
+      </section>
+
+      <!-- Section 4: Generation Buttons -->
+      <section class="space-y-2 pb-2">
+        <button id="btn-generate-ai"
+          class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-nush-700 hover:bg-nush-600 active:bg-nush-800 text-white font-semibold text-sm shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed">
+          <svg id="ai-btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+          </svg>
+          <span id="ai-btn-text">Згенерувати КТП (Gemini ШІ)</span>
+        </button>
+
+        <button id="btn-load-template"
+          class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-medium text-xs transition">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Заповнити готовим шаблоном (без ШІ)</span>
+        </button>
+
+        <div id="generation-progress" class="hidden rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">
+          <div class="flex items-center gap-2 font-semibold">
+            <svg class="w-4 h-4 spinner text-nush-600 shrink-0" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span id="generation-progress-text">Підготовка запиту...</span>
+          </div>
+        </div>
+
+        <div id="generation-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 space-y-1">
+          <div class="font-bold">Помилка генерації</div>
+          <div id="generation-error-text" class="leading-snug break-words"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main id="main-workspace" class="flex-1 min-w-0 p-3 sm:p-4 lg:p-5 flex flex-col gap-3">
+
+      <!-- Print-only Official Header -->
+      <div class="print-only mb-3">
+        <div class="flex justify-between items-start border-b-2 border-slate-800 pb-2 mb-2">
+          <div>
+            <div id="print-school" class="text-[9pt] uppercase tracking-wide text-slate-600 font-semibold"></div>
+            <h1 id="print-title" class="text-[13pt] font-bold text-slate-900">Календарно-тематичне планування з інформатики</h1>
+            <div id="print-subtitle" class="text-[8.5pt] text-slate-700 mt-0.5"></div>
+          </div>
+          <div id="print-meta-right" class="text-right text-[8pt] text-slate-700 leading-snug"></div>
+        </div>
+      </div>
+
+      <!-- Analytics Strip (no-print) -->
+      <div id="analytics-strip" class="no-print grid grid-cols-1 xl:grid-cols-12 gap-3">
+        <!-- Total & BJD -->
+        <div class="xl:col-span-4 bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Обсяг планування</div>
+              <div class="mt-0.5 flex items-baseline gap-2">
+                <span id="stat-total" class="text-2xl font-bold text-nush-800">0</span>
+                <span class="text-xs text-slate-500">уроків (<span id="stat-sem1">0</span> + <span id="stat-sem2">0</span>)</span>
+              </div>
+            </div>
+            <span id="stat-source-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Не згенеровано</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap text-[11px]">
+            <button id="btn-filter-hw" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+              <span>ДЗ без сторінок:</span>
+              <strong id="stat-empty-hw">0</strong>
+            </button>
+          </div>
+        </div>
+
+        <!-- GR Balance Semester I & II -->
+        <div class="xl:col-span-8 bg-white rounded-xl border border-slate-200 p-3 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="font-bold text-slate-700">Баланс груп результатів — I семестр</span>
+              <span id="gr-sem1-status" class="text-[10px] font-semibold text-slate-500"></span>
+            </div>
+            <div id="gr-sem1-bars" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="font-bold text-slate-700">Баланс груп результатів — II семестр</span>
+              <span id="gr-sem2-status" class="text-[10px] font-semibold text-slate-500"></span>
+            </div>
+            <div id="gr-sem2-bars" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar (no-print) -->
+      <div class="no-print bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" id="semester-tabs">
+            <button data-sem="all" class="sem-tab px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-nush-800 shadow-sm transition">Весь рік</button>
+            <button data-sem="1" class="sem-tab px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">I семестр</button>
+            <button data-sem="2" class="sem-tab px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">II семестр</button>
+          </div>
+
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input id="search-input" type="text" placeholder="Пошук теми, цілі, ДЗ..."
+              class="pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs w-44 sm:w-56 focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
+          </div>
+
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none ml-1">
+            <input id="chk-show-vacations" type="checkbox" checked class="rounded border-slate-300 text-nush-600 focus:ring-nush-500" />
+            <span>Показувати канікули</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btn-recalc-dates" title="Заново розрахувати всі дати уроків за поточним графіком (без зміни тем)"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-nush-300 bg-nush-50 hover:bg-nush-100 text-nush-800 text-xs font-semibold transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Перерахувати дати</span>
+          </button>
+
+          <button id="btn-clear-draft" title="Очистити таблицю"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-medium transition">
+            <span>Очистити</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Table Card -->
+      <div id="table-card" class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden flex-1">
+        <div id="table-scroll-wrap" class="overflow-auto flex-1 max-h-[calc(100vh-275px)]">
+          <table class="ktp-table w-full text-left border-collapse min-w-[1120px]">
+            <colgroup>
+              <col style="width: 44px;" />
+              <col style="width: 96px;" />
+              <col style="width: 22%;" />
+              <col style="width: 19%;" />
+              <col style="width: 21%;" />
+              <col style="width: 112px;" />
+              <col style="width: 17%;" />
+              <col style="width: 11%;" />
+              <col class="col-actions" style="width: 78px;" />
+            </colgroup>
+            <thead>
+              <tr class="bg-nush-700 text-white text-[11.5px] leading-tight">
+                <th class="py-2.5 px-2 text-center border-r border-white/15 font-semibold">№</th>
+                <th class="py-2.5 px-2 text-center border-r border-white/15 font-semibold">Дата</th>
+                <th class="py-2.5 px-2.5 border-r border-white/15 font-semibold">Тема уроку</th>
+                <th class="py-2.5 px-2.5 border-r border-white/15 font-semibold">Навчальна ціль (дія учня)</th>
+                <th class="py-2.5 px-2.5 border-r border-white/15 font-semibold">Очікуваний результат та індекс НУШ</th>
+                <th class="py-2.5 px-2 text-center border-r border-white/15 font-semibold">Групи результатів</th>
+                <th class="py-2.5 px-2.5 border-r border-white/15 font-semibold">Домашнє завдання (ДЗ)</th>
+                <th class="py-2.5 px-2.5 border-r border-white/15 font-semibold">Примітки</th>
+                <th class="col-actions py-2.5 px-1.5 text-center font-semibold">Дії</th>
+              </tr>
+            </thead>
+            <tbody id="ktp-tbody" class="text-[12px] leading-snug divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <!-- Empty state -->
+        <div id="empty-state" class="hidden no-print py-16 px-6 text-center space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-nush-50 border border-nush-200 flex items-center justify-center text-nush-600">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-slate-800">Таблиця КТП ще порожня</h3>
+          <p class="text-xs text-slate-500 max-w-md mx-auto">Налаштуйте клас, програму й календарний графік зліва. Натисніть <strong>«Згенерувати КТП (Gemini ШІ)»</strong> для автоматичної генерації або <strong>«Заповнити готовим шаблоном»</strong> для миттєвого старту без API-ключа.</p>
+          <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
+            <button id="btn-empty-template" type="button"
+              class="px-4 py-2 rounded-lg bg-nush-700 hover:bg-nush-600 text-white text-xs font-semibold transition">
+              Заповнити шаблоном (без ШІ)
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom quick-add bar (no-print) -->
+        <div id="table-footer-bar" class="no-print border-t border-slate-200 bg-slate-50 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btn-add-sem1" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-nush-50 border border-slate-300 text-xs font-medium text-slate-700 transition">
+              + Додати урок у I семестр
+            </button>
+            <button id="btn-add-sem2" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-nush-50 border border-slate-300 text-xs font-medium text-slate-700 transition">
+              + Додати урок у II семестр
+            </button>
+          </div>
+          <div class="text-[11px] text-slate-500">
+            Натисніть на будь-яку комірку для редагування · Стрілки <strong>↑/↓</strong> пересувають тему, дати залишаються за графіком
+          </div>
+        </div>
+      </div>
+
+      <!-- Print-only Signature Footer -->
+      <div class="print-only print-signatures">
+        <div>
+          <div class="font-semibold">Учитель інформатики:</div>
+          <div class="mt-4">_______________________ / <span id="print-teacher-sign">____________________</span> /</div>
+        </div>
+        <div class="text-right">
+          <div class="font-semibold">ПОГОДЖЕНО: Заступник директора з НВР</div>
+          <div class="mt-4">_______________________ / ____________________ / &nbsp;&nbsp;«___» __________ 202_ р.</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900">Підтвердження</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel" type="button" class="px-4 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Скасувати</button>
+        <button id="confirm-ok" type="button" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white">Підтвердити</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. CONSTANTS & REFERENCE DATA
+         ===================================================================== */
+      const STORAGE_KEY_API = 'ktp_nush_gemini_api_key_v1';
+      const STORAGE_KEY_MODEL = 'ktp_nush_gemini_model_v1';
+      const STORAGE_KEY_DRAFT = 'ktp_nush_draft_v1';
+
+      const WEEKDAY_SHORT = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      const WEEKDAY_FULL = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', "п'ятниця", 'субота'];
+      const GR_LIST = ['ГР1', 'ГР2', 'ГР3', 'ГР4'];
+
+      const GR_META = {
+        ГР1: { short: 'ГР1', label: 'Працює з інформацією', colorHex: '#0369a1', barClass: 'bg-sky-500', pillActive: 'gr-1-active' },
+        ГР2: { short: 'ГР2', label: 'Створює інформ. продукти', colorHex: '#15803d', barClass: 'bg-emerald-500', pillActive: 'gr-2-active' },
+        ГР3: { short: 'ГР3', label: 'Працює в цифровому сер.', colorHex: '#6d28d9', barClass: 'bg-violet-500', pillActive: 'gr-3-active' },
+        ГР4: { short: 'ГР4', label: 'Безпечна й етична діяльність', colorHex: '#b45309', barClass: 'bg-amber-500', pillActive: 'gr-4-active' },
+      };
+
+      const PROGRAMS = {
+        ryvkind: {
+          name: '«Інформатика» (автори: Й. Я. Ривкінд, Т. І. Лисенко, Л. А. Чернікова, В. В. Шакотько)',
+          short: 'Й. Я. Ривкінд та ін.',
+          textbook: 'Інформатика (Й. Я. Ривкінд, Т. І. Лисенко, Л. А. Чернікова, В. В. Шакотько)',
+        },
+        morze: {
+          name: '«Інформатика» (автори: Н. В. Морзе, О. В. Барна)',
+          short: 'Н. В. Морзе, О. В. Барна',
+          textbook: 'Інформатика (Н. В. Морзе, О. В. Барна)',
+        },
+        zavadskyi: {
+          name: '«Інформатика» (автори: І. О. Завадський, І. В. Стеценко, Г. М. Левченко)',
+          short: 'І. О. Завадський та ін.',
+          textbook: 'Інформатика (І. О. Завадський, І. В. Стеценко, Г. М. Левченко)',
+        },
+        bondarenko: {
+          name: '«Інформатика» (автори: О. О. Бондаренко, В. В. Ластовецький, О. П. Пилипчук, Є. А. Шестопалов)',
+          short: 'О. О. Бондаренко та ін.',
+          textbook: 'Інформатика (О. О. Бондаренко та ін.)',
+        },
+        korshunova: {
+          name: '«Інформатика» (автори: О. В. Коршунова, І. О. Завадський)',
+          short: 'О. В. Коршунова, І. О. Завадський',
+          textbook: 'Інформатика (О. В. Коршунова, І. О. Завадський)',
+        },
+        ovcharuk: {
+          name: '«Інформатика» (автори: О. В. Овчарук, І. М. Іванюк та ін.)',
+          short: 'О. В. Овчарук та ін.',
+          textbook: 'Інформатика (О. В. Овчарук та ін.)',
+        },
+      };
+
+      const DEFAULT_CONFIG = {
+        grade: '5',
+        academicYear: '2026/2027',
+        programKey: 'ryvkind',
+        programCustom: '',
+        textbook: 'Інформатика. 5 клас (Й. Я. Ривкінд, Т. І. Лисенко, Л. А. Чернікова, В. В. Шакотько)',
+        teacher: '',
+        school: '',
+        hoursPerWeek: 1.5,
+        sem1Start: '2026-09-01',
+        sem1End: '2026-12-25',
+        sem2Start: '2027-01-11',
+        sem2End: '2027-05-28',
+        weekdays: [1, 2], // Пн, Вт
+        biweeklyDay: 1, // Пн — 0,5 год через тиждень
+        biweeklyParity: 1, // 1 = з 2-го тижня (07.09.2026), 0 = з 1-го тижня
+        vacations: [
+          { id: 'vac_autumn', name: 'Осінні канікули', start: '2026-10-26', end: '2026-11-01' },
+          { id: 'vac_winter', name: 'Зимові канікули', start: '2026-12-26', end: '2027-01-10' },
+          { id: 'vac_spring', name: 'Весняні канікули', start: '2027-03-22', end: '2027-03-28' },
+        ],
+      };
+
+      /* =====================================================================
+         2. TIMEZONE-SAFE DATE CALCULATION ALGORITHM (UTC EPOCH DAYS)
+         ===================================================================== */
+      const MS_PER_DAY = 86400000;
+
+      /** Parses YYYY-MM-DD into UTC integer day number, or null if invalid. */
+      function parseISODateToDay(str) {
+        if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+        const [y, m, d] = str.split('-').map(Number);
+        const utcMs = Date.UTC(y, m - 1, d);
+        const dt = new Date(utcMs);
+        if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+        return Math.floor(utcMs / MS_PER_DAY);
+      }
+
+      /** Converts UTC integer day number back to YYYY-MM-DD. */
+      function dayToISODate(dayNum) {
+        const dt = new Date(dayNum * MS_PER_DAY);
+        const y = dt.getUTCFullYear();
+        const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(dt.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      /** Converts YYYY-MM-DD to DD.MM.YYYY. */
+      function formatDateUA(isoStr) {
+        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || '';
+        const [y, m, d] = isoStr.split('-');
+        return `${d}.${m}.${y}`;
+      }
+
+      /** Converts YYYY-MM-DD to weekday number (0=Sun, 1=Mon, ..., 6=Sat). */
+      function getWeekdayFromISO(isoStr) {
+        const dayNum = parseISODateToDay(isoStr);
+        if (dayNum === null) return null;
+        return new Date(dayNum * MS_PER_DAY).getUTCDay();
+      }
+
+      /** Returns Monday UTC day number for the week containing `dayNum`. */
+      function getWeekMonday(dayNum) {
+        const dow = new Date(dayNum * MS_PER_DAY).getUTCDay(); // 0..6
+        const offsetFromMon = (dow + 6) % 7; // Mon=0, Tue=1, ..., Sun=6
+        return dayNum - offsetFromMon;
+      }
+
+      /** Builds normalized vacation ranges [startDay, endDay, name]. */
+      function normalizeVacations(vacations) {
+        return (vacations || [])
+          .map((v) => {
+            const s = parseISODateToDay(v.start);
+            const e = parseISODateToDay(v.end);
+            if (s === null || e === null || e < s) return null;
+            return { name: (v.name || 'Канікули').trim(), start: v.start, end: v.end, startDay: s, endDay: e };
+          })
+          .filter(Boolean)
+          .sort((a, b) => a.startDay - b.startDay);
+      }
+
+      /** Checks if dayNum falls inside any vacation interval. */
+      function isVacationDay(dayNum, normVacations) {
+        for (const v of normVacations) {
+          if (dayNum >= v.startDay && dayNum <= v.endDay) return true;
+        }
+        return false;
+      }
+
+      /**
+       * Calculates lesson dates for Semester I and Semester II purely algorithmically.
+       * Uses continuous calendar-week parity anchored to the Monday of Semester I start week.
+       */
+      function calculateScheduleDates(cfg) {
+        const s1Start = parseISODateToDay(cfg.sem1Start);
+        const s1End = parseISODateToDay(cfg.sem1End);
+        const s2Start = parseISODateToDay(cfg.sem2Start);
+        const s2End = parseISODateToDay(cfg.sem2End);
+        const weekdays = [...new Set((cfg.weekdays || []).map(Number).filter((d) => d >= 1 && d <= 5))].sort((a, b) => a - b);
+        const normVac = normalizeVacations(cfg.vacations);
+        const warnings = [];
+
+        if (s1Start === null || s1End === null || s1End < s1Start) {
+          warnings.push('Перевірте коректність дат I семестру.');
+        }
+        if (s2Start === null || s2End === null || s2End < s2Start) {
+          warnings.push('Перевірте коректність дат II семестру.');
+        }
+        if (s1End !== null && s2Start !== null && s2Start <= s1End) {
+          warnings.push('II семестр має починатися після завершення I семестру.');
+        }
+        if (weekdays.length === 0) {
+          warnings.push('Оберіть хоча б один день тижня проведення уроків.');
+        }
+
+        const isBiweeklyMode = Number(cfg.hoursPerWeek) === 1.5;
+        let biweeklyDay = Number(cfg.biweeklyDay);
+        const biweeklyParity = Number(cfg.biweeklyParity) === 0 ? 0 : 1;
+
+        if (isBiweeklyMode && weekdays.length === 1) {
+          warnings.push('Для 1,5 год/тиждень оберіть 2 дні тижня (1 щотижня + 1 через тиждень).');
+        } else if (isBiweeklyMode && weekdays.length >= 2 && !weekdays.includes(biweeklyDay)) {
+          biweeklyDay = weekdays[0];
+        }
+        if (Number(cfg.hoursPerWeek) === 2 && weekdays.length === 1) {
+          warnings.push('Для 2 год/тиждень зазвичай обирають 2 дні тижня (зараз обрано 1 день — рахується по 1 уроку/тиждень).');
+        }
+
+        const anchorMonday = s1Start !== null ? getWeekMonday(s1Start) : 0;
+
+        function generateRange(startDay, endDay, semester) {
+          const result = [];
+          if (startDay === null || endDay === null || endDay < startDay || weekdays.length === 0) {
+            return result;
+          }
+          for (let d = startDay; d <= endDay; d++) {
+            const dow = new Date(d * MS_PER_DAY).getUTCDay();
+            if (!weekdays.includes(dow)) continue;
+            if (isVacationDay(d, normVac)) continue;
+
+            if (isBiweeklyMode && weekdays.length >= 2 && dow === biweeklyDay) {
+              const weekIndex = Math.floor((getWeekMonday(d) - anchorMonday) / 7);
+              if (Math.abs(weekIndex) % 2 !== biweeklyParity) continue;
+            }
+
+            result.push({
+              semester,
+              date: dayToISODate(d),
+              weekday: dow,
+            });
+          }
+          return result;
+        }
+
+        const sem1 = generateRange(s1Start, s1End, 1);
+        const sem2 = generateRange(s2Start, s2End, 2);
+
+        return {
+          sem1,
+          sem2,
+          total: sem1.length + sem2.length,
+          vacations: normVac,
+          warnings,
+          effectiveBiweeklyDay: biweeklyDay,
+        };
+      }
+
+      /* =====================================================================
+         3. APPLICATION STATE & STORAGE
+         ===================================================================== */
+      let state = {
+        config: structuredClone(DEFAULT_CONFIG),
+        lessons: [], // { id, semester, date, topic, learningGoal, expectedResult, resultGroups: [], safetyAndPractice, homework, notes }
+        sourceLabel: '', // 'Gemini ШІ' | 'Шаблон (без ШІ)' | ''
+        lastSavedAt: null,
+        filters: {
+          semester: 'all', // 'all' | '1' | '2'
+          search: '',
+          showVacations: true,
+          onlyEmptyHw: false,
+        },
+        sidebarOpen: true,
+      };
+
+      let saveTimer = null;
+      let uidCounter = Date.now();
+      function nextId(prefix = 'id') {
+        uidCounter += 1;
+        return `${prefix}_${uidCounter.toString(36)}`;
+      }
+
+      function loadFromStorage() {
+        try {
+          const savedKey = localStorage.getItem(STORAGE_KEY_API);
+          const savedModel = localStorage.getItem(STORAGE_KEY_MODEL);
+          if (savedKey) document.getElementById('api-key').value = savedKey;
+          const modelSelect = document.getElementById('api-model');
+          const modelCustom = document.getElementById('api-model-custom');
+          if (savedModel && document.querySelector(`#api-model option[value="${savedModel}"]`)) {
+            modelSelect.value = savedModel;
+            modelCustom.classList.toggle('hidden', savedModel !== 'custom');
+          } else if (savedModel) {
+            modelSelect.value = 'custom';
+            modelCustom.value = savedModel;
+            modelCustom.classList.remove('hidden');
+          }
+          updateApiStatusDot();
+
+          const rawDraft = localStorage.getItem(STORAGE_KEY_DRAFT);
+          if (rawDraft) {
+            const parsed = JSON.parse(rawDraft);
+            if (parsed && parsed.config) {
+              state.config = { ...structuredClone(DEFAULT_CONFIG), ...parsed.config };
+              if (!Array.isArray(state.config.vacations)) state.config.vacations = structuredClone(DEFAULT_CONFIG.vacations);
+              if (!Array.isArray(state.config.weekdays)) state.config.weekdays = [1, 2];
+            }
+            if (parsed && Array.isArray(parsed.lessons)) {
+              state.lessons = parsed.lessons.map((l) => normalizeLesson(l));
+            }
+            if (parsed && parsed.sourceLabel) state.sourceLabel = parsed.sourceLabel;
+            if (parsed && parsed.lastSavedAt) state.lastSavedAt = parsed.lastSavedAt;
+          }
+        } catch (err) {
+          console.warn('Не вдалося завантажити чернетку з localStorage:', err);
+        }
+      }
+
+      function saveDraftNow() {
+        try {
+          const now = new Date();
+          state.lastSavedAt = now.toISOString();
+          localStorage.setItem(
+            STORAGE_KEY_DRAFT,
+            JSON.stringify({
+              config: state.config,
+              lessons: state.lessons,
+              sourceLabel: state.sourceLabel,
+              lastSavedAt: state.lastSavedAt,
+            })
+          );
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          document.getElementById('autosave-text').textContent = `Збережено о ${hh}:${mm}:${ss}`;
+        } catch (err) {
+          console.warn('Помилка автозбереження:', err);
+          document.getElementById('autosave-text').textContent = 'Помилка збереження';
+        }
+      }
+
+      function scheduleSave() {
+        document.getElementById('autosave-text').textContent = 'Збереження...';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveDraftNow, 350);
+      }
+
+      /* =====================================================================
+         4. HELPERS: NORMALIZATION, BJD ENFORCEMENT, ESCAPING
+         ===================================================================== */
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseGRArray(val) {
+        if (Array.isArray(val)) {
+          return GR_LIST.filter((g) => val.some((x) => String(x).toUpperCase().includes(g)));
+        }
+        const s = String(val || '').toUpperCase();
+        return GR_LIST.filter((g) => s.includes(g));
+      }
+
+      function formatGRText(grArr) {
+        const clean = parseGRArray(grArr);
+        return clean.length ? clean.join(', ') : '';
+      }
+
+      function normalizeLesson(raw, fallbackSemester = 1, fallbackDate = '') {
+        const gr = parseGRArray(raw?.resultGroups);
+        return {
+          id: raw?.id || nextId('lsn'),
+          semester: Number(raw?.semester) === 2 ? 2 : fallbackSemester,
+          date: raw?.date || fallbackDate,
+          topic: String(raw?.topic ?? '').trim(),
+          learningGoal: String(raw?.learningGoal ?? '').trim(),
+          expectedResult: String(raw?.expectedResult ?? '').trim(),
+          resultGroups: gr.length ? gr : ['ГР1'],
+          homework: String(raw?.homework ?? '').trim(),
+          notes: String(raw?.notes ?? '').trim(),
+        };
+      }
+
+      function isHomeworkEmptyPages(hwText) {
+        const s = String(hwText || '').trim();
+        if (!s) return true;
+        return /с\.\s*\[\s*\]/i.test(s);
+      }
+
+      function getSelectedProgramName() {
+        const cfg = state.config;
+        if (cfg.programKey === 'custom') {
+          return (cfg.programCustom || '').trim() || 'Модельна навчальна програма з інформатики (НУШ)';
+        }
+        return PROGRAMS[cfg.programKey]?.name || PROGRAMS.ryvkind.name;
+      }
+
+      function getSelectedProgramShort() {
+        const cfg = state.config;
+        if (cfg.programKey === 'custom') {
+          return (cfg.programCustom || '').trim() || 'Власна програма';
+        }
+        return PROGRAMS[cfg.programKey]?.short || PROGRAMS.ryvkind.short;
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          info: 'bg-nush-800 text-white border-nush-700',
+          success: 'bg-emerald-700 text-white border-emerald-600',
+          warning: 'bg-amber-600 text-white border-amber-500',
+          error: 'bg-rose-700 text-white border-rose-600',
+        };
+        const el = document.createElement('div');
+        el.className = `toast-in px-3.5 py-2.5 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2 ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      let confirmCallback = null;
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+      function closeConfirm() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        confirmCallback = null;
+      }
+
+      /* =====================================================================
+         5. FORM <-> CONFIG SYNC & VACATION ROWS UI
+         ===================================================================== */
+      function updateApiStatusDot() {
+        const key = document.getElementById('api-key').value.trim();
+        const dot = document.getElementById('api-status-dot');
+        if (key) {
+          dot.textContent = 'Ключ задано';
+          dot.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200';
+        } else {
+          dot.textContent = 'Не задано';
+          dot.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        }
+      }
+
+      function renderVacationsForm() {
+        const wrap = document.getElementById('vacations-list');
+        wrap.innerHTML = '';
+        if (state.config.vacations.length === 0) {
+          wrap.innerHTML = '<div class="text-[11px] text-slate-400 italic">Канікули не додані. Усі робочі дні вважаються навчальними.</div>';
+          return;
+        }
+        state.config.vacations.forEach((v, idx) => {
+          const row = document.createElement('div');
+          row.className = 'rounded-lg border border-amber-200 bg-amber-50/50 p-2 space-y-1.5';
+          row.innerHTML = `
+            <div class="flex items-center gap-1.5">
+              <input type="text" data-vac-idx="${idx}" data-vac-field="name" value="${escapeHtml(v.name)}" placeholder="Назва канікул"
+                class="flex-1 min-w-0 rounded border border-amber-300/80 bg-white px-2 py-1 text-[11px] font-medium outline-none focus:border-amber-500" />
+              <button type="button" data-vac-remove="${idx}" title="Видалити інтервал"
+                class="w-6 h-6 rounded border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-bold leading-none">×</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input type="date" data-vac-idx="${idx}" data-vac-field="start" value="${escapeHtml(v.start)}"
+                class="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] outline-none focus:border-nush-500" />
+              <input type="date" data-vac-idx="${idx}" data-vac-field="end" value="${escapeHtml(v.end)}"
+                class="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] outline-none focus:border-nush-500" />
+            </div>
+          `;
+          wrap.appendChild(row);
+        });
+      }
+
+      function populateBiweeklyDayOptions() {
+        const panel = document.getElementById('biweekly-panel');
+        const isHalf = Number(state.config.hoursPerWeek) === 1.5;
+        panel.classList.toggle('hidden', !isHalf);
+        if (!isHalf) return;
+
+        const sel = document.getElementById('cfg-biweekly-day');
+        const checked = [...state.config.weekdays].sort((a, b) => a - b);
+        sel.innerHTML = '';
+        if (checked.length === 0) {
+          sel.innerHTML = '<option value="1">—</option>';
+          return;
+        }
+        checked.forEach((d) => {
+          const opt = document.createElement('option');
+          opt.value = String(d);
+          opt.textContent = `${WEEKDAY_SHORT[d]} (${WEEKDAY_FULL[d]})`;
+          sel.appendChild(opt);
+        });
+        if (!checked.includes(Number(state.config.biweeklyDay))) {
+          state.config.biweeklyDay = checked[0];
+        }
+        sel.value = String(state.config.biweeklyDay);
+        document.getElementById('cfg-biweekly-parity').value = String(state.config.biweeklyParity);
+      }
+
+      function syncConfigToForm() {
+        const c = state.config;
+        document.getElementById('cfg-grade').value = c.grade;
+        document.getElementById('cfg-year').value = c.academicYear;
+        document.getElementById('cfg-program').value = c.programKey;
+        document.getElementById('cfg-program-custom').value = c.programCustom || '';
+        document.getElementById('cfg-program-custom').classList.toggle('hidden', c.programKey !== 'custom');
+        document.getElementById('cfg-textbook').value = c.textbook || '';
+        document.getElementById('cfg-teacher').value = c.teacher || '';
+        document.getElementById('cfg-school').value = c.school || '';
+
+        const radio = document.querySelector(`input[name="hoursPerWeek"][value="${c.hoursPerWeek}"]`);
+        if (radio) radio.checked = true;
+
+        document.getElementById('cfg-sem1-start').value = c.sem1Start;
+        document.getElementById('cfg-sem1-end').value = c.sem1End;
+        document.getElementById('cfg-sem2-start').value = c.sem2Start;
+        document.getElementById('cfg-sem2-end').value = c.sem2End;
+
+        document.querySelectorAll('#weekday-checks input[type="checkbox"]').forEach((chk) => {
+          chk.checked = c.weekdays.includes(Number(chk.value));
+        });
+
+        populateBiweeklyDayOptions();
+        renderVacationsForm();
+        updateSchedulePreview();
+      }
+
+      function updateSchedulePreview() {
+        const sched = calculateScheduleDates(state.config);
+        document.getElementById('preview-sem1').textContent = `${sched.sem1.length} год`;
+        document.getElementById('preview-sem2').textContent = `${sched.sem2.length} год`;
+        document.getElementById('preview-total').textContent = `${sched.total} год`;
+
+        const warnEl = document.getElementById('schedule-warning');
+        if (sched.warnings.length > 0) {
+          warnEl.textContent = sched.warnings.join(' ');
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+
+        // Biweekly preview example dates
+        const previewEl = document.getElementById('biweekly-preview');
+        if (Number(state.config.hoursPerWeek) === 1.5 && state.config.weekdays.length >= 2) {
+          const bwDates = [...sched.sem1, ...sched.sem2]
+            .filter((d) => d.weekday === sched.effectiveBiweeklyDay)
+            .slice(0, 3)
+            .map((d) => formatDateUA(d.date));
+          const weeklyDays = state.config.weekdays
+            .filter((d) => d !== sched.effectiveBiweeklyDay)
+            .map((d) => WEEKDAY_SHORT[d])
+            .join(', ');
+          previewEl.textContent = `Щотижня: ${weeklyDays}. Через тиждень (${WEEKDAY_SHORT[sched.effectiveBiweeklyDay]}): ${bwDates.length ? bwDates.join(', ') + '…' : 'немає дат'}`;
+        } else if (Number(state.config.hoursPerWeek) === 1.5) {
+          previewEl.textContent = 'Оберіть два дні тижня для чергування 1 + 0,5 год.';
+        } else {
+          previewEl.textContent = '';
+        }
+
+        updatePrintHeader();
+      }
+
+      function updatePrintHeader() {
+        const c = state.config;
+        const sched = calculateScheduleDates(c);
+        const sem1Count = state.lessons.filter((l) => l.semester === 1).length || sched.sem1.length;
+        const sem2Count = state.lessons.filter((l) => l.semester === 2).length || sched.sem2.length;
+
+        document.getElementById('print-school').textContent = c.school || '';
+        document.getElementById('print-title').textContent = `Календарно-тематичне планування з інформатики (${c.grade} клас${Number(c.grade) >= 5 && Number(c.grade) <= 9 ? ', НУШ' : ''}, ${c.academicYear} н.р.)`;
+        document.getElementById('print-subtitle').textContent = `Модельна програма: ${getSelectedProgramName()} | Підручник: ${c.textbook || '—'}`;
+        const vacStr = sched.vacations.map((v) => `${v.name}: ${formatDateUA(v.start)}–${formatDateUA(v.end)}`).join('; ');
+        document.getElementById('print-meta-right').innerHTML = `
+          <div>Навантаження: <strong>${String(c.hoursPerWeek).replace('.', ',')} год/тижд.</strong> (${sem1Count} + ${sem2Count} = <strong>${sem1Count + sem2Count} год</strong>)</div>
+          <div>${escapeHtml(vacStr || 'Без канікул')}</div>
+        `;
+        document.getElementById('print-teacher-sign').textContent = c.teacher || '____________________';
+      }
+
+      /* =====================================================================
+         6. GEMINI API GENERATION (PER-SEMESTER STRUCTURED JSON)
+         ===================================================================== */
+      function buildSemesterPrompt(semester, count, cfg, prevTopics = []) {
+        const gradeNum = Number(cfg.grade);
+        const isNush = gradeNum >= 5 && gradeNum <= 9;
+        const progName = getSelectedProgramName();
+        const textbook = cfg.textbook || progName;
+
+        const continuityNote = semester === 2 && prevTopics.length
+          ? `У I семестрі вже вивчено такі теми (не повторюй їх, продовжуй логічно за програмою):\n${prevTopics.map((t, i) => `${i + 1}. ${t}`).join('\n')}`
+          : '';
+
+        const indexHint = isNush
+          ? `Використовуй реалістичні індекси очікуваних результатів Державного стандарту базової середньої освіти для галузі ІФО (наприклад: [${gradeNum <= 6 ? 6 : 9} ІФО 1.1.1], [${gradeNum <= 6 ? 6 : 9} ІФО 2.4.3-1], [${gradeNum <= 6 ? 6 : 9} ІФО 3.1.2], [${gradeNum <= 6 ? 6 : 9} ІФО 4.1.1]).`
+          : `Формулюй очікувані результати відповідно до чинного Державного стандарту для ${gradeNum} класу.`;
+
+        return `Ти — досвідчений український методист з інформатики (НУШ).
+Склади календарно-тематичне планування (КТП) з інформатики для ${cfg.grade} класу (${cfg.academicYear} н.р.), ${semester === 1 ? 'I' : 'II'} семестр.
+Модельна навчальна програма: ${progName}.
+Підручник: ${textbook}.
+Навантаження: ${String(cfg.hoursPerWeek).replace('.', ',')} год/тиждень.
+ТОЧНА кількість уроків у цьому семестрі: ${count}. (Поверни рівно ${count} елементів у масиві!)
+
+${continuityNote}
+
+ОБОВ'ЯЗКОВІ МЕТОДИЧНІ ВИМОГИ:
+1. Дати НЕ генеруй — дати та нумерація розраховуються алгоритмом окремо.
+2. Поле "topic": розподіляй по розділах/темах модельної програми (позначай початок розділу на початку відповідного уроку, наприклад «Тема 1. Інформаційні процеси та системи. Повідомлення, дані, інформація.»). Включай уроки узагальнення/систематизації після розділів та підсумковий урок наприкінці семестру.
+3. Поле "learningGoal": конкретна дія учня (починай з дієслова: пояснити, застосувати, створити, проаналізувати, дослідити, порівняти тощо).
+4. Поле "expectedResult": очікуваний результат + індекс НУШ. ${indexHint}
+5. Поле "resultGroups": масив із груп результатів серед ["ГР1","ГР2","ГР3","ГР4"]. Забезпеч РІВНОМІРНЕ ПОКРИТТЯ ВСІХ 4 ГРУП РЕЗУЛЬТАТІВ (ГР1, ГР2, ГР3, ГР4) протягом цього семестру! Особливо не забувай про ГР4 (безпечна, відповідальна, етична цифрова діяльність, авторське право, цифрова гігієна, доброчесність).
+6. Поле "homework": СУВОРО за шаблоном «§ [номер], с. [ ] — [коротке завдання]», щоб учитель міг швидко вписати номери сторінок вручну. Залишай порожні квадратні дужки "[ ]" після "с."! Наприклад: «§ 1.2, с. [ ] — навести 3 приклади інформаційних систем у повсякденному житті.» (Для останнього підсумкового уроку можна «Повторити §§ ..., с. [ ] — самооцінювання навчальних досягнень.»)
+7. Поле "notes": короткі примітки (наприклад, «Урок узагальнення», «Можливий резерв/корекція», або порожній рядок "").
+8. Пиши грамотною, сучасною українською мовою без помилок.`;
+      }
+
+      async function callGeminiSemester(apiKey, model, prompt, expectedCount) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const body = {
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.35,
+            maxOutputTokens: 16384,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  topic: { type: 'STRING' },
+                  learningGoal: { type: 'STRING' },
+                  expectedResult: { type: 'STRING' },
+                  resultGroups: {
+                    type: 'ARRAY',
+                    items: { type: 'STRING' },
+                  },
+                  homework: { type: 'STRING' },
+                  notes: { type: 'STRING' },
+                },
+                required: ['topic', 'learningGoal', 'expectedResult', 'resultGroups', 'homework', 'notes'],
+              },
+            },
+          },
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            detail = errJson?.error?.message || detail;
+          } catch {}
+          throw new Error(detail);
+        }
+
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!rawText) throw new Error('API повернуло порожню відповідь.');
+
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch {
+          const match = rawText.match(/\[[\s\S]*\]/);
+          if (!match) throw new Error('Не вдалося розпізнати JSON-відповідь від Gemini.');
+          parsed = JSON.parse(match[0]);
+        }
+
+        if (!Array.isArray(parsed)) {
+          throw new Error('Очікувався масив уроків у відповіді JSON.');
+        }
+
+        // Defensively match exact count
+        while (parsed.length < expectedCount) {
+          parsed.push({
+            topic: `Резервний урок / корекція знань (${parsed.length + 1})`,
+            learningGoal: 'Систематизувати й закріпити вивчений матеріал.',
+            expectedResult: 'Узагальнює набуті знання та уміння.',
+            resultGroups: [GR_LIST[parsed.length % 4]],
+            homework: '§ __, с. [ ] — повторити вивчений матеріал',
+            notes: 'Резерв, корекція',
+          });
+        }
+        return parsed.slice(0, expectedCount);
+      }
+
+      function getSelectedGeminiModel() {
+        const sel = document.getElementById('api-model').value;
+        if (sel === 'custom') {
+          return document.getElementById('api-model-custom').value.trim() || 'gemini-3.5-flash-lite';
+        }
+        return sel;
+      }
+
+      async function generateWithGemini() {
+        const apiKey = document.getElementById('api-key').value.trim();
+        const model = getSelectedGeminiModel();
+        const errBox = document.getElementById('generation-error');
+        const errText = document.getElementById('generation-error-text');
+        const progBox = document.getElementById('generation-progress');
+        const progText = document.getElementById('generation-progress-text');
+        const btn = document.getElementById('btn-generate-ai');
+
+        errBox.classList.add('hidden');
+        if (!apiKey) {
+          errText.textContent = 'Введіть Gemini API-ключ у верхній секції панелі налаштувань або скористайтеся кнопкою «Заповнити готовим шаблоном (без ШІ)».';
+          errBox.classList.remove('hidden');
+          document.getElementById('api-key').focus();
+          return;
+        }
+
+        const sched = calculateScheduleDates(state.config);
+        if (sched.total === 0) {
+          errText.textContent = 'За поточним календарним графіком розраховано 0 уроків. Перевірте дати семестрів і дні тижня.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        btn.disabled = true;
+        progBox.classList.remove('hidden');
+
+        try {
+          const allLessons = [];
+          let sem1Topics = [];
+
+          if (sched.sem1.length > 0) {
+            progText.textContent = `Крок 1/2: Генерація I семестру (${sched.sem1.length} уроків)...`;
+            const prompt1 = buildSemesterPrompt(1, sched.sem1.length, state.config);
+            const items1 = await callGeminiSemester(apiKey, model, prompt1, sched.sem1.length);
+            items1.forEach((item, idx) => {
+              const lesson = normalizeLesson(item, 1, sched.sem1[idx].date);
+              allLessons.push(lesson);
+              sem1Topics.push(lesson.topic);
+            });
+          }
+
+          if (sched.sem2.length > 0) {
+            progText.textContent = `Крок 2/2: Генерація II семестру (${sched.sem2.length} уроків)...`;
+            const prompt2 = buildSemesterPrompt(2, sched.sem2.length, state.config, sem1Topics);
+            const items2 = await callGeminiSemester(apiKey, model, prompt2, sched.sem2.length);
+            items2.forEach((item, idx) => {
+              allLessons.push(normalizeLesson(item, 2, sched.sem2[idx].date));
+            });
+          }
+
+          state.lessons = allLessons;
+          state.sourceLabel = `Gemini ШІ (${model})`;
+          saveDraftNow();
+          renderAll();
+          showToast(`КТП успішно згенеровано: ${allLessons.length} уроків!`, 'success');
+        } catch (err) {
+          console.error('Gemini API error:', err);
+          errText.textContent = `${err.message || 'Невідома помилка мережі або API.'} Перевірте ключ, доступність моделі або квоту.`;
+          errBox.classList.remove('hidden');
+          showToast('Помилка під час генерації через Gemini API', 'error');
+        } finally {
+          btn.disabled = false;
+          progBox.classList.add('hidden');
+        }
+      }
+
+      /* =====================================================================
+         7. OFFLINE TEMPLATE GENERATOR (BALANCED ГР1–ГР4, EXACT БЖД & ДЗ)
+         ===================================================================== */
+      function buildOfflineTemplateLessons(sched, grade) {
+        const gIdx = Number(grade) <= 6 ? '6' : '9';
+        const sem1Pool = [
+          { topic: 'Тема 1. Інформаційні процеси та системи. Об’єкти та їх властивості.', goal: 'Аналізувати об’єкти навколишнього світу, виділяти їхні властивості й значення.', res: `Обирає істотні властивості об’єктів (${gIdx} ІФО 1.3.1)`, gr: ['ГР1'], bjd: 'Вступний інструктаж з БЖД. Бесіда щодо правил поведінки в кабінеті інформатики.', hw: '§ 1.1, с. [ ] — описати 3 об’єкти та їхні властивості', notes: '' },
+          { topic: 'Повідомлення, дані, інформація. Інформаційні процеси.', goal: 'Пояснити відмінність між повідомленням, даними та інформацією на прикладах.', res: `Розрізняє дані різних типів та інформаційні процеси (${gIdx} ІФО 1.1.1, 1.2.1)`, gr: ['ГР1', 'ГР4'], bjd: 'Інструктаж з БЖД. Практичне завдання без ПК: класифікація даних.', hw: '§ 1.2, с. [ ] — навести приклади пошуку й передавання даних', notes: '' },
+          { topic: 'Інформаційні системи та технології у сучасному світі.', goal: 'Описати роль ІТ у житті людини та правила відповідального користування технікою.', res: `Обґрунтовує доцільність ІТ у різних сферах (${gIdx} ІФО 1.1.3, 4.1.1)`, gr: ['ГР1', 'ГР4'], bjd: 'Інструктаж з БЖД. Обговорення цифрових звичок та здоров’язбереження.', hw: '§ 1.3, с. [ ] — скласти перелік ІТ, що використовуються вдома', notes: '' },
+          { topic: 'Комп’ютер як інформаційна система. Апаратна та програмна складові.', goal: 'Порівняти пристрої комп’ютера за призначенням та пояснити зв’язок із ПЗ.', res: `Називає складові ПК та пояснює їх взаємодію (${gIdx} ІФО 3.1.1, 3.1.2)`, gr: ['ГР3'], bjd: 'Інструктаж з БЖД перед роботою за ПК. Практичне дослідження пристроїв.', hw: '§ 1.4, с. [ ] — виконати вправу на класифікацію пристроїв', notes: '' },
+          { topic: 'Файли, папки та ярлики. Операції над об’єктами ОС.', goal: 'Застосувати засоби операційної системи для впорядкування файлів і папок.', res: `Створює, копіює, переміщує та зберігає файли (${gIdx} ІФО 1.2.1-4, 3.2.2)`, gr: ['ГР2', 'ГР3'], bjd: 'Інструктаж з БЖД. Практична робота №1: робота у Провіднику.', hw: '§ 1.5, с. [ ] — намалювати схему власної структури папок', notes: 'Практична робота' },
+          { topic: 'Узагальнення та систематизація знань з Теми 1.', goal: 'Застосувати набуті знання для розв’язання комплексних завдань з файловою системою.', res: `Оцінює власні результати роботи з об’єктами ОС (${gIdx} ІФО 1.2.1, 4.2.1)`, gr: ['ГР1', 'ГР2'], bjd: 'Інструктаж з БЖД. Підсумкове практичне завдання з Теми 1.', hw: '§ 1.1–1.5, с. [ ] — підготуватися до наступного розділу', notes: 'Узагальнення' },
+          { topic: 'Тема 2. Комп’ютерні мережі. Інтернет. Локальні та глобальні мережі.', goal: 'Пояснити призначення та будову локальних і глобальних мереж.', res: `Описує будову мережі та доступ до Інтернету (${gIdx} ІФО 3.3.1)`, gr: ['ГР3'], bjd: 'Інструктаж з БЖД. Аналіз схеми мережі кабінету інформатики.', hw: '§ 2.1, с. [ ] — скласти схему домашньої мережі', notes: '' },
+          { topic: 'Операції з файлами та ресурсами в локальній мережі.', goal: 'Застосувати способи доступу до спільних мережевих ресурсів.', res: `Використовує мережеві папки для обміну файлами (${gIdx} ІФО 3.3.1, 4.1.2)`, gr: ['ГР3', 'ГР4'], bjd: 'Інструктаж з БЖД. Практична робота в локальній мережі.', hw: '§ 2.1, с. [ ] — повторити правила роботи зі спільними файлами', notes: '' },
+          { topic: 'Пошук текстів і зображень в Інтернеті.', goal: 'Сформулювати ефективні пошукові запити для цільового пошуку даних.', res: `Обирає ключові слова та зберігає знайдені матеріали (${gIdx} ІФО 1.2.2)`, gr: ['ГР1'], bjd: 'Інструктаж з БЖД. Практичний пошук матеріалів у браузері.', hw: '§ 2.2, с. [ ] — дібрати 3 ключові запити до навчальної теми', notes: '' },
+          { topic: 'Критичне оцінювання інформації в Інтернеті.', goal: 'Перевірити достовірність онлайн-джерел та розпізнати ознаки фейків.', res: `Критично оцінює знайдені матеріали за критеріями (${gIdx} ІФО 1.2.3, 4.2.2)`, gr: ['ГР1', 'ГР4'], bjd: 'Інструктаж з БЖД. Практичний аналіз онлайн-новин.', hw: '§ 2.3, с. [ ] — перевірити 1 новину за алгоритмом фактчекінгу', notes: '' },
+          { topic: 'Авторське право та безпечна поведінка в мережі. Нетикет.', goal: 'Дотримуватися правил доброчесності, авторського права та цифрової безпеки.', res: `Використовує ресурси з дотриманням авторського права (${gIdx} ІФО 4.1.1, 4.3.1)`, gr: ['ГР4'], bjd: 'Інструктаж з БЖД. Практична вправа з пошуку вільних ліцензій.', hw: '§ 2.4, с. [ ] — записати 5 правил безпечної поведінки в мережі', notes: '' },
+          { topic: 'Засоби спілкування та навчання в Інтернеті. Узагальнення з Теми 2.', goal: 'Застосувати онлайн-інструменти для навчальної співпраці з дотриманням етикету.', res: `Безпечно взаємодіє в цифровому середовищі (${gIdx} ІФО 3.3.2, 4.3.2)`, gr: ['ГР3', 'ГР4'], bjd: 'Інструктаж з БЖД. Практична робота №2: безпечний пошук і співпраця.', hw: '§ 2.1–2.4, с. [ ] — самоперевірка до Теми 2', notes: 'Узагальнення' },
+          { topic: 'Тема 3. Комп’ютерні презентації. Об’єкти та етапи створення.', goal: 'Пояснити структуру презентації та спланувати її наповнення.', res: `Обирає структуру й дизайн презентації для задачі (${gIdx} ІФО 2.4.1, 2.4.2)`, gr: ['ГР2'], bjd: 'Інструктаж з БЖД. Створення плану навчальної презентації.', hw: '§ 3.1, с. [ ] — продумати тему та план на 5 слайдів', notes: '' },
+          { topic: 'Додавання слайдів, зміна макета. Текстові об’єкти на слайдах.', goal: 'Застосувати правила оформлення тексту на слайдах презентації.', res: `Створює та редагує текстові об’єкти слайдів (${gIdx} ІФО 2.4.3)`, gr: ['ГР2'], bjd: 'Інструктаж з БЖД. Практичне завдання у редакторі презентацій.', hw: '§ 3.2, с. [ ] — підготувати короткі заголовки до слайдів', notes: '' },
+          { topic: 'Графічні об’єкти на слайдах: фігури, зображення, іконки.', goal: 'Додавати й узгоджувати візуальні елементи з дотриманням авторського права.', res: `Вставляє та налаштовує графічні об’єкти на слайдах (${gIdx} ІФО 2.4.3, 4.1.1)`, gr: ['ГР2', 'ГР4'], bjd: 'Інструктаж з БЖД. Практична робота зі слайдами.', hw: '§ 3.3, с. [ ] — дібрати зображення зі збереженням посилання на джерело', notes: '' },
+          { topic: 'Візуалізація даних та упорядкування слайдів.', goal: 'Перетворити текстові дані на наочні схеми або списки та впорядкувати слайди.', res: `Візуалізує інформацію й налаштовує послідовність слайдів (${gIdx} ІФО 1.3.2, 2.4.3)`, gr: ['ГР1', 'ГР2'], bjd: 'Інструктаж з БЖД. Практичне оформлення структурованого слайда.', hw: '§ 3.4, с. [ ] — перевірити презентацію на читабельність', notes: '' },
+          { topic: 'Оформлення, анімація та підготовка до виступу.', goal: 'Налаштувати помірну анімацію та підготувати короткий захист презентації.', res: `Дотримується критеріїв якості та етикету виступу (${gIdx} ІФО 2.4.3-5, 3.3.2)`, gr: ['ГР2', 'ГР3'], bjd: 'Інструктаж з БЖД. Практична робота №3: завершення презентації.', hw: '§ 3.5, с. [ ] — підготувати тези до виступу (1–2 хв)', notes: 'Практична робота' },
+          { topic: 'Захист комп’ютерної презентації. Узагальнення з Теми 3.', goal: 'Представити власну презентацію й проаналізувати роботи однокласників.', res: `Оцінює інформаційні продукти за критеріями (${gIdx} ІФО 2.4.3, 4.2.3)`, gr: ['ГР2', 'ГР4'], bjd: 'Інструктаж з БЖД. Публічний захист і взаємооцінювання.', hw: '§ 3.1–3.5, с. [ ] — повторити основні поняття I семестру', notes: '' },
+          { topic: 'Підсумковий урок за I семестр. Узагальнення знань.', goal: 'Систематизувати знання та рефлексувати власні навчальні досягнення.', res: `Демонструє засвоєння матеріалу за всіма ГР (${gIdx} ІФО 1.1.1, 2.4.3, 3.1.2, 4.1.1)`, gr: ['ГР1', 'ГР2', 'ГР3', 'ГР4'], bjd: 'Інструктаж з БЖД. Комплексна підсумкова вправа.', hw: '§ 1–3, с. [ ] — самооцінювання навчальних досягнень за I семестр', notes: 'Підсумковий урок' },
+        ];
+
+        const sem2Pool = [
+          { topic: 'Тема 4. Текстові документи. Повторний інструктаж з БЖД. Об’єкти документа.', goal: 'Пояснити структуру текстового документа та порівняти текстові процесори.', res: `Обирає властивості об’єктів документа та ПЗ (${gIdx} ІФО 1.3.1, 1.1.2)`, gr: ['ГР1', 'ГР4'], bjd: 'Повторний інструктаж з БЖД. Аналіз об’єктів текстового документа.', hw: '§ 4.1, с. [ ] — визначити об’єкти на зразку друкованого тексту', notes: '' },
+          { topic: 'Середовище текстового процесора. Створення й збереження документа.', goal: 'Застосувати базові команди для створення, відкривання та збереження документів.', res: `Створює та організовує файли текстових документів (${gIdx} ІФО 2.4.1, 3.2.1)`, gr: ['ГР2', 'ГР3'], bjd: 'Інструктаж з БЖД. Практична робота у текстовому процесорі.', hw: '§ 4.1, с. [ ] — повторити інтерфейс текстового процесора', notes: '' },
+          { topic: 'Введення тексту з клавіатури. Правила набору тексту.', goal: 'Застосувати правила введення тексту державною та іноземною мовами.', res: `Демонструє коректний набір тексту та спецсимволів (${gIdx} ІФО 3.1.1-3, 2.4.3)`, gr: ['ГР2', 'ГР3'], bjd: 'Інструктаж з БЖД. Практичний тренінг з набору тексту.', hw: '§ 4.2, с. [ ] — виписати 3 основні правила набору тексту', notes: '' },
+          { topic: 'Редагування тексту. Перевірка правопису та буфер обміну.', goal: 'Застосувати буфер обміну, пошук, заміну й перевірку правопису.', res: `Редагує фрагменти документа з дотриманням якості (${gIdx} ІФО 2.4.3-1, 2.4.3-5)`, gr: ['ГР2'], bjd: 'Інструктаж з БЖД. Практичне редагування запропонованого тексту.', hw: '§ 4.2, с. [ ] — пояснити різницю між копіюванням і вирізанням', notes: '' },
+          { topic: 'Форматування символів та абзаців текстового документа.', goal: 'Налаштувати шрифти, вирівнювання, відступи та міжрядковий інтервал.', res: `Форматує об’єкти документа за зразком (${gIdx} ІФО 1.3.1, 2.4.3)`, gr: ['ГР1', 'ГР2'], bjd: 'Інструктаж з БЖД. Практична робота №4: форматування тексту.', hw: '§ 4.3, с. [ ] — дібрати параметри форматування для оголошення', notes: 'Практична робота' },
+          { topic: 'Форматування сторінок. Підготовка документа до друку.', goal: 'Налаштувати поля, орієнтацію та формат сторінки перед друком.', res: `Готує текстовий документ до друку та експорту в PDF (${gIdx} ІФО 2.4.3, 4.1.1)`, gr: ['ГР2', 'ГР4'], bjd: 'Інструктаж з БЖД. Практична вправа: попередній перегляд сторінки.', hw: '§ 4.4, с. [ ] — повторити способи економії паперу (екологічність)', notes: '' },
+          { topic: 'Узагальнення та систематизація знань з Теми 4.', goal: 'Перевірити власний документ за критеріями оформлення й усунути недоліки.', res: `Оцінює якість створеного текстового документа (${gIdx} ІФО 2.4.3-5, 4.2.1)`, gr: ['ГР2', 'ГР4'], bjd: 'Інструктаж з БЖД. Підсумкова практична робота з Теми 4.', hw: '§ 4.1–4.4, с. [ ] — самооцінювання за темою', notes: 'Узагальнення' },
+          { topic: 'Тема 5. Алгоритми та програми. Команди, виконавці та СКВ.', goal: 'Пояснити поняття команди, виконавця та системи команд виконавця.', res: `Наводить приклади виконавців і систем команд (${gIdx} ІФО 2.2.1)`, gr: ['ГР1', 'ГР2'], bjd: 'Інструктаж з БЖД. Завдання без ПК: опис команд виконавця.', hw: '§ 5.1, с. [ ] — скласти алгоритм для побутової дії', notes: '' },
+          { topic: 'Способи подання алгоритмів. Лінійні алгоритми.', goal: 'Подати лінійний алгоритм словесно та у вигляді блок-схеми.', res: `Складає прості лінійні алгоритми для задач (${gIdx} ІФО 2.2.1-2, 2.2.2)`, gr: ['ГР1', 'ГР2'], bjd: 'Інструктаж з БЖД. Практичне моделювання лінійного алгоритму.', hw: '§ 5.2, с. [ ] — накреслити блок-схему лінійного алгоритму', notes: '' },
+          { topic: 'Середовище програмування. Створення лінійних проєктів.', goal: 'Реалізувати та налагодити простий лінійний проєкт у навчальному середовищі.', res: `Створює та тестує програму з лінійною структурою (${gIdx} ІФО 2.2.3, 3.2.2)`, gr: ['ГР2', 'ГР3'], bjd: 'Інструктаж з БЖД. Практична робота у середовищі Scratch / Python.', hw: '§ 5.3, с. [ ] — придумати сюжет для власного проєкту', notes: '' },
+          { topic: 'Циклічні процеси та алгоритми з циклами.', goal: 'Виявити повторювані дії в задачі та використати цикл для її розв’язання.', res: `Застосовує алгоритмічну структуру повторення (${gIdx} ІФО 2.2.2, 2.2.3)`, gr: ['ГР1', 'ГР2'], bjd: 'Інструктаж з БЖД. Практична робота №5: проєкт із циклами.', hw: '§ 5.4, с. [ ] — навести 3 приклади циклічних процесів у природі', notes: 'Практична робота' },
+          { topic: 'Висловлювання та алгоритми з розгалуженнями.', goal: 'Сформулювати умову істинності/хибності та реалізувати розгалуження.', res: `Моделює умови та створює проєкти з розгалуженням (${gIdx} ІФО 1.3.3, 2.2.3)`, gr: ['ГР1', 'ГР2'], bjd: 'Інструктаж з БЖД. Практична робота: проєкт з умовою.', hw: '§ 5.5, с. [ ] — скласти 2 приклади умовних речень із життя', notes: '' },
+          { topic: 'Тестування, налагодження та узагальнення з Теми 5.', goal: 'Виявляти й виправляти помилки в алгоритмах та коді.', res: `Аналізує й налагоджує власні проєкти за критеріями (${gIdx} ІФО 2.2.4, 3.2.2)`, gr: ['ГР2', 'ГР3'], bjd: 'Інструктаж з БЖД. Комплексне практичне завдання з Теми 5.', hw: '§ 5.1–5.5, с. [ ] — повторити базові алгоритмічні структури', notes: 'Узагальнення' },
+          { topic: 'Тема 6. Практикум з ІТ. Планування навчального проєкту.', goal: 'Визначити мету, ролі в команді та етапи виконання проєкту.', res: `Планує спільну діяльність у цифровому середовищі (${gIdx} ІФО 3.3.2, 4.3.1)`, gr: ['ГР3', 'ГР4'], bjd: 'Інструктаж з БЖД. Розподіл ролей та правил командної роботи.', hw: '§ 6.1, с. [ ] — узгодити план власного завдання в проєкті', notes: '' },
+          { topic: 'Пошук, аналіз і опрацювання матеріалів для проєкту.', goal: 'Зібрати достовірні матеріали з дотриманням авторського права.', res: `Відбирає й цитує джерела доброчесно (${gIdx} ІФО 1.2.3, 4.1.1)`, gr: ['ГР1', 'ГР4'], bjd: 'Інструктаж з БЖД. Робота з онлайн-джерелами та хмарними документами.', hw: '§ 6.2, с. [ ] — оформити список використаних джерел', notes: '' },
+          { topic: 'Створення групового інформаційного продукту.', goal: 'Об’єднати напрацювання учасників у цілісний цифровий продукт.', res: `Створює спільний продукт засобами ІТ (${gIdx} ІФО 2.4.3, 3.3.2)`, gr: ['ГР2', 'ГР3'], bjd: 'Інструктаж з БЖД. Практична командна робота.', hw: '§ 6.2, с. [ ] — перевірити готовність власної частини проєкту', notes: '' },
+          { topic: 'Тестування, доопрацювання та оцінка якості проєкту.', goal: 'Перевірити продукт за чек-листом та виправити недоліки.', res: `Критично оцінює якість і безпеку цифрового продукту (${gIdx} ІФО 2.4.3-5, 4.2.1)`, gr: ['ГР2', 'ГР4'], bjd: 'Інструктаж з БЖД. Взаємне тестування робіт у парах.', hw: '§ 6.3, с. [ ] — підготувати короткий виступ до захисту', notes: '' },
+          { topic: 'Захист навчальних проєктів. Підбиття підсумків за II семестр і рік.', goal: 'Презентувати командний продукт і проаналізувати власний прогрес.', res: `Демонструє комплексні результати за рік (${gIdx} ІФО 1.1.1, 2.4.3, 3.3.2, 4.3.1)`, gr: ['ГР1', 'ГР2', 'ГР3', 'ГР4'], bjd: 'Інструктаж з БЖД. Захист проєктів і підсумкова рефлексія.', hw: '§ 6.1–6.3, с. [ ] — самооцінювання досягнень за навчальний рік', notes: 'Підсумковий урок' },
+        ];
+
+        function expandPool(pool, targetLen, semester, dates) {
+          const out = [];
+          if (targetLen === 0) return out;
+          if (targetLen === pool.length) {
+            return pool.map((p, i) => normalizeLesson({
+              semester,
+              date: dates[i].date,
+              topic: p.topic,
+              learningGoal: p.goal,
+              expectedResult: p.res,
+              resultGroups: p.gr,
+              homework: p.hw,
+              notes: p.notes,
+            }));
+          }
+          // Stretch or compress smoothly keeping first & last lesson anchored
+          for (let i = 0; i < targetLen; i++) {
+            const ratio = targetLen === 1 ? 0 : i / (targetLen - 1);
+            const poolIdx = Math.min(pool.length - 1, Math.round(ratio * (pool.length - 1)));
+            const base = pool[poolIdx];
+            const prevSame = i > 0 && Math.round(((i - 1) / (targetLen - 1)) * (pool.length - 1)) === poolIdx;
+            const topicText = prevSame ? `${base.topic} (практичне закріплення)` : base.topic;
+            out.push(normalizeLesson({
+              semester,
+              date: dates[i].date,
+              topic: topicText,
+              learningGoal: base.goal,
+              expectedResult: base.res,
+              resultGroups: base.gr,
+              homework: base.hw,
+              notes: prevSame ? 'Практикум / корекція' : base.notes,
+            }));
+          }
+          return out;
+        }
+
+        const s1 = expandPool(sem1Pool, sched.sem1.length, 1, sched.sem1);
+        const s2 = expandPool(sem2Pool, sched.sem2.length, 2, sched.sem2);
+        return [...s1, ...s2];
+      }
+
+      function loadOfflineTemplate() {
+        const sched = calculateScheduleDates(state.config);
+        if (sched.total === 0) {
+          showToast('Перевірте календарний графік: розраховано 0 уроків.', 'warning');
+          return;
+        }
+        const apply = () => {
+          state.lessons = buildOfflineTemplateLessons(sched, state.config.grade);
+          state.sourceLabel = 'Шаблон (без ШІ)';
+          saveDraftNow();
+          renderAll();
+          showToast(`Заповнено шаблоном: ${state.lessons.length} уроків (${sched.sem1.length} + ${sched.sem2.length}).`, 'success');
+        };
+        if (state.lessons.length > 0) {
+          openConfirm('Замінити поточне КТП?', 'Поточні записи в таблиці буде замінено типовим шаблоном під обраний календарний графік.', apply);
+        } else {
+          apply();
+        }
+      }
+
+      /* =====================================================================
+         8. ANALYTICS (GR BALANCE, BJD, EMPTY HW)
+         ===================================================================== */
+      function computeGRStats(lessonsSlice) {
+        const counts = { ГР1: 0, ГР2: 0, ГР3: 0, ГР4: 0 };
+        lessonsSlice.forEach((l) => {
+          parseGRArray(l.resultGroups).forEach((g) => {
+            counts[g] += 1;
+          });
+        });
+        const totalMentions = Object.values(counts).reduce((a, b) => a + b, 0);
+        return { counts, totalMentions, lessonCount: lessonsSlice.length };
+      }
+
+      function renderGRBars(containerId, statusId, lessonsSlice) {
+        const container = document.getElementById(containerId);
+        const statusEl = document.getElementById(statusId);
+        const stats = computeGRStats(lessonsSlice);
+
+        if (lessonsSlice.length === 0) {
+          statusEl.textContent = '—';
+          statusEl.className = 'text-[10px] font-semibold text-slate-400';
+          container.innerHTML = GR_LIST.map((g) => `
+            <div class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-center">
+              <div class="text-[10px] font-bold text-slate-400">${g}</div>
+              <div class="text-xs font-semibold text-slate-400">0</div>
+            </div>
+          `).join('');
+          return;
+        }
+
+        const missing = GR_LIST.filter((g) => stats.counts[g] === 0);
+        const maxVal = Math.max(1, ...Object.values(stats.counts));
+        if (missing.length > 0) {
+          statusEl.textContent = `Відсутні: ${missing.join(', ')}`;
+          statusEl.className = 'text-[10px] font-semibold text-rose-600';
+        } else {
+          const minVal = Math.min(...Object.values(stats.counts));
+          if (maxVal / Math.max(1, minVal) > 3.2) {
+            statusEl.textContent = 'Є дисбаланс';
+            statusEl.className = 'text-[10px] font-semibold text-amber-600';
+          } else {
+            statusEl.textContent = 'Збалансовано ✓';
+            statusEl.className = 'text-[10px] font-semibold text-emerald-700';
+          }
+        }
+
+        container.innerHTML = GR_LIST.map((g) => {
+          const cnt = stats.counts[g];
+          const pct = stats.totalMentions ? Math.round((cnt / stats.totalMentions) * 100) : 0;
+          const widthPct = Math.round((cnt / maxVal) * 100);
+          return `
+            <div class="rounded-lg border border-slate-200 bg-slate-50/70 px-2 py-1" title="${GR_META[g].label}: ${cnt} уроків (${pct}%)">
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="font-bold text-slate-700">${g}</span>
+                <span class="text-slate-500 font-medium">${cnt} (${pct}%)</span>
+              </div>
+              <div class="mt-1 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full rounded-full ${GR_META[g].barClass} transition-all duration-300" style="width:${widthPct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function updateAnalytics() {
+        const sem1 = state.lessons.filter((l) => l.semester === 1);
+        const sem2 = state.lessons.filter((l) => l.semester === 2);
+        document.getElementById('stat-total').textContent = state.lessons.length;
+        document.getElementById('stat-sem1').textContent = sem1.length;
+        document.getElementById('stat-sem2').textContent = sem2.length;
+
+        const srcBadge = document.getElementById('stat-source-badge');
+        if (state.sourceLabel) {
+          srcBadge.textContent = state.sourceLabel;
+          srcBadge.className = state.sourceLabel.includes('Gemini')
+            ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200'
+            : 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+        } else {
+          srcBadge.textContent = 'Не згенеровано';
+          srcBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+        }
+
+        const emptyHwCount = state.lessons.filter((l) => isHomeworkEmptyPages(l.homework)).length;
+        document.getElementById('stat-empty-hw').textContent = emptyHwCount;
+        const hwBtn = document.getElementById('btn-filter-hw');
+        hwBtn.classList.toggle('ring-2', state.filters.onlyEmptyHw);
+        hwBtn.classList.toggle('ring-amber-400', state.filters.onlyEmptyHw);
+
+        renderGRBars('gr-sem1-bars', 'gr-sem1-status', sem1);
+        renderGRBars('gr-sem2-bars', 'gr-sem2-status', sem2);
+        updatePrintHeader();
+      }
+
+      /* =====================================================================
+         9. TABLE RENDERING & INLINE EDITING
+         ===================================================================== */
+      function buildDisplayRows() {
+        const rows = [];
+        const q = state.filters.search.trim().toLowerCase();
+        const semFilter = state.filters.semester;
+        const showVac = state.filters.showVacations && !q && !state.filters.onlyEmptyHw;
+        const normVac = normalizeVacations(state.config.vacations);
+
+        // Sort vacations to interleave cleanly
+        const usedVacIds = new Set();
+
+        let prevSem = null;
+        let globalNo = 0;
+
+        for (let i = 0; i < state.lessons.length; i++) {
+          const l = state.lessons[i];
+          globalNo += 1;
+
+          const matchSem = semFilter === 'all' || String(l.semester) === semFilter;
+          const matchSearch = !q || [l.date, formatDateUA(l.date), l.topic, l.learningGoal, l.expectedResult, formatGRText(l.resultGroups), l.homework, l.notes]
+            .some((field) => String(field || '').toLowerCase().includes(q));
+          const matchHw = !state.filters.onlyEmptyHw || isHomeworkEmptyPages(l.homework);
+
+          if (!matchSem) continue;
+
+          // Interleave semester divider header
+          if (semFilter === 'all' && prevSem !== l.semester && !q && !state.filters.onlyEmptyHw) {
+            rows.push({ type: 'semester', semester: l.semester });
+          }
+
+          // Interleave vacations before current lesson date
+          if (showVac) {
+            const lessonDay = parseISODateToDay(l.date);
+            const sem1StartDay = parseISODateToDay(state.config.sem1Start) ?? -Infinity;
+            const sem1EndDay = parseISODateToDay(state.config.sem1End) ?? Infinity;
+            if (lessonDay !== null) {
+              for (const v of normVac) {
+                const key = `${v.start}_${v.end}_${v.name}`;
+                if (usedVacIds.has(key) || v.endDay >= lessonDay || v.endDay < sem1StartDay) continue;
+                if (semFilter === '1' && v.startDay > sem1EndDay) continue;
+                if (semFilter === '2' && v.endDay < sem1EndDay) continue;
+                usedVacIds.add(key);
+                rows.push({ type: 'vacation', vacation: v });
+              }
+            }
+          }
+
+          prevSem = l.semester;
+
+          if (matchSearch && matchHw) {
+            rows.push({ type: 'lesson', lesson: l, lessonIdx: i, number: globalNo });
+          }
+        }
+
+        return rows;
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById('ktp-tbody');
+        const emptyState = document.getElementById('empty-state');
+        const scrollWrap = document.getElementById('table-scroll-wrap');
+
+        if (state.lessons.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          scrollWrap.classList.add('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        scrollWrap.classList.remove('hidden');
+
+        const displayRows = buildDisplayRows();
+        if (displayRows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-xs text-slate-500">За вашим фільтром уроків не знайдено.</td></tr>`;
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        let stripeIdx = 0;
+
+        displayRows.forEach((item) => {
+          const tr = document.createElement('tr');
+
+          if (item.type === 'semester') {
+            tr.className = 'row-semester bg-nush-100/80 text-nush-900 font-bold text-xs';
+            tr.innerHTML = `<td colspan="9" class="py-2 px-3 tracking-wide">${item.semester === 1 ? 'I СЕМЕСТР' : 'II СЕМЕСТР'}</td>`;
+            frag.appendChild(tr);
+            stripeIdx = 0;
+            return;
+          }
+
+          if (item.type === 'vacation') {
+            tr.className = 'row-vacation bg-amber-50 text-amber-900 text-xs font-semibold';
+            const rangeText = `${formatDateUA(item.vacation.start)} – ${formatDateUA(item.vacation.end)}`;
+            tr.innerHTML = `
+              <td class="py-1.5 px-2 text-center border-r border-amber-200/80">—</td>
+              <td class="py-1.5 px-2 text-center border-r border-amber-200/80 whitespace-nowrap text-[11px]">${escapeHtml(rangeText)}</td>
+              <td colspan="7" class="py-1.5 px-3">${escapeHtml(item.vacation.name)}</td>
+            `;
+            frag.appendChild(tr);
+            return;
+          }
+
+          const l = item.lesson;
+          const idx = item.lessonIdx;
+          const dow = getWeekdayFromISO(l.date);
+          const weekdayLabel = dow !== null ? WEEKDAY_SHORT[dow] : '';
+          const isEven = stripeIdx % 2 === 1;
+          stripeIdx += 1;
+
+          tr.className = `${isEven ? 'bg-slate-50/70' : 'bg-white'} hover:bg-sky-50/40 transition-colors`;
+          tr.dataset.lessonId = l.id;
+
+          const grInteractive = GR_LIST.map((g) => {
+            const active = l.resultGroups.includes(g);
+            return `<button type="button" data-action="toggle-gr" data-id="${l.id}" data-gr="${g}" title="${GR_META[g].label}" class="gr-pill ${active ? GR_META[g].pillActive : 'gr-pill-inactive'}">${g}</button>`;
+          }).join('');
+
+          const hwEmpty = isHomeworkEmptyPages(l.homework);
+
+          tr.innerHTML = `
+            <td class="py-2 px-1.5 text-center font-semibold text-slate-700 border-r border-slate-200 align-top tabular-nums">${item.number}</td>
+            <td class="py-2 px-1.5 text-center border-r border-slate-200 align-top whitespace-nowrap">
+              <div class="editable-cell font-medium text-slate-800 text-[11.5px] tabular-nums" contenteditable="true" data-id="${l.id}" data-field="date">${escapeHtml(formatDateUA(l.date))}</div>
+              <div class="date-weekday-hint text-[10px] text-slate-400 leading-none mt-0.5">${escapeHtml(weekdayLabel)}</div>
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200 align-top">
+              <div class="editable-cell font-medium text-slate-900" contenteditable="true" data-id="${l.id}" data-field="topic">${escapeHtml(l.topic)}</div>
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200 align-top">
+              <div class="editable-cell text-slate-700" contenteditable="true" data-id="${l.id}" data-field="learningGoal">${escapeHtml(l.learningGoal)}</div>
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200 align-top">
+              <div class="editable-cell text-slate-700" contenteditable="true" data-id="${l.id}" data-field="expectedResult">${escapeHtml(l.expectedResult)}</div>
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200 align-top text-center">
+              <div class="gr-interactive-wrap flex flex-wrap justify-center gap-1">${grInteractive}</div>
+              <span class="gr-print-text">${escapeHtml(formatGRText(l.resultGroups))}</span>
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200 align-top">
+              <div class="editable-cell text-slate-700" contenteditable="true" data-id="${l.id}" data-field="homework" data-empty-hw="${hwEmpty ? 'true' : 'false'}">${escapeHtml(l.homework)}</div>
+            </td>
+            <td class="py-1.5 px-1.5 border-r border-slate-200 align-top">
+              <div class="editable-cell text-slate-600 text-[11px]" contenteditable="true" data-id="${l.id}" data-field="notes">${escapeHtml(l.notes)}</div>
+            </td>
+            <td class="col-actions py-1.5 px-1 align-top text-center">
+              <div class="inline-flex flex-col gap-0.5">
+                <div class="inline-flex gap-0.5 justify-center">
+                  <button type="button" data-action="move-up" data-id="${l.id}" ${idx === 0 ? 'disabled' : ''} title="Пересунути тему вище (дати залишаються)"
+                    class="w-6 h-6 rounded border border-slate-200 bg-white hover:bg-nush-50 hover:border-nush-300 text-slate-600 text-[11px] font-bold disabled:opacity-30 disabled:cursor-not-allowed">↑</button>
+                  <button type="button" data-action="move-down" data-id="${l.id}" ${idx === state.lessons.length - 1 ? 'disabled' : ''} title="Пересунути тему нижче (дати залишаються)"
+                    class="w-6 h-6 rounded border border-slate-200 bg-white hover:bg-nush-50 hover:border-nush-300 text-slate-600 text-[11px] font-bold disabled:opacity-30 disabled:cursor-not-allowed">↓</button>
+                </div>
+                <div class="inline-flex gap-0.5 justify-center">
+                  <button type="button" data-action="add-below" data-id="${l.id}" title="Додати урок після цього"
+                    class="w-6 h-6 rounded border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">+</button>
+                  <button type="button" data-action="delete" data-id="${l.id}" title="Видалити рядок уроку"
+                    class="w-6 h-6 rounded border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs font-bold">×</button>
+                </div>
+              </div>
+            </td>
+          `;
+          frag.appendChild(tr);
+        });
+
+        tbody.innerHTML = '';
+        tbody.appendChild(frag);
+      }
+
+      function renderAll() {
+        renderTable();
+        updateAnalytics();
+      }
+
+      /* =====================================================================
+         10. ROW OPERATIONS (MOVE TOPIC, ADD, DELETE, RECALC DATES)
+         ===================================================================== */
+      function moveTopic(id, delta) {
+        const idx = state.lessons.findIndex((l) => l.id === id);
+        const targetIdx = idx + delta;
+        if (idx < 0 || targetIdx < 0 || targetIdx >= state.lessons.length) return;
+
+        // Move curriculum fields while keeping schedule dates and semester anchored!
+        const fields = ['topic', 'learningGoal', 'expectedResult', 'resultGroups', 'homework', 'notes'];
+        const a = state.lessons[idx];
+        const b = state.lessons[targetIdx];
+        fields.forEach((f) => {
+          const tmp = a[f];
+          a[f] = b[f];
+          b[f] = tmp;
+        });
+        saveDraftNow();
+        renderAll();
+        showToast('Тему пересунуто. Дати збережено за графіком.', 'info');
+      }
+
+      function addLessonRow(afterId = null, semester = 1) {
+        const newLesson = normalizeLesson({
+          semester,
+          date: '',
+          topic: 'Новий урок (натисніть для редагування)',
+          learningGoal: '',
+          expectedResult: '',
+          resultGroups: ['ГР1'],
+          homework: '§ __, с. [ ] — ',
+          notes: '',
+        });
+
+        if (afterId) {
+          const idx = state.lessons.findIndex((l) => l.id === afterId);
+          if (idx >= 0) {
+            newLesson.semester = state.lessons[idx].semester;
+            newLesson.date = state.lessons[idx].date;
+            state.lessons.splice(idx + 1, 0, newLesson);
+          }
+        } else if (semester === 1) {
+          const lastSem1Idx = state.lessons.map((l) => l.semester).lastIndexOf(1);
+          if (lastSem1Idx >= 0) {
+            newLesson.date = state.lessons[lastSem1Idx].date;
+            state.lessons.splice(lastSem1Idx + 1, 0, newLesson);
+          } else {
+            newLesson.date = state.config.sem1Start;
+            state.lessons.unshift(newLesson);
+          }
+        } else {
+          newLesson.date = state.lessons.length ? state.lessons[state.lessons.length - 1].date : state.config.sem2Start;
+          state.lessons.push(newLesson);
+        }
+
+        recalculateDatesOnExistingLessons(false);
+        saveDraftNow();
+        renderAll();
+        showToast('Додано новий рядок уроку.', 'success');
+      }
+
+      function deleteLessonRow(id) {
+        const idx = state.lessons.findIndex((l) => l.id === id);
+        if (idx < 0) return;
+        state.lessons.splice(idx, 1);
+        recalculateDatesOnExistingLessons(false);
+        saveDraftNow();
+        renderAll();
+        showToast('Рядок уроку видалено, нумерацію та дати оновлено.', 'info');
+      }
+
+      function recalculateDatesOnExistingLessons(showFeedback = true) {
+        if (state.lessons.length === 0) {
+          if (showFeedback) showToast('Таблиця порожня — немає уроків для перерахунку.', 'warning');
+          return;
+        }
+        const sched = calculateScheduleDates(state.config);
+        const s1Lessons = state.lessons.filter((l) => l.semester === 1);
+        const s2Lessons = state.lessons.filter((l) => l.semester === 2);
+
+        s1Lessons.forEach((l, i) => {
+          l.date = sched.sem1[i] ? sched.sem1[i].date : (sched.sem1.length ? sched.sem1[sched.sem1.length - 1].date : l.date);
+        });
+        s2Lessons.forEach((l, i) => {
+          l.date = sched.sem2[i] ? sched.sem2[i].date : (sched.sem2.length ? sched.sem2[sched.sem2.length - 1].date : l.date);
+        });
+
+        saveDraftNow();
+        renderAll();
+
+        if (showFeedback) {
+          const overflow1 = s1Lessons.length - sched.sem1.length;
+          const overflow2 = s2Lessons.length - sched.sem2.length;
+          if (overflow1 > 0 || overflow2 > 0) {
+            showToast(`Дати перераховано, але уроків більше, ніж дат у графіку (I сем: +${Math.max(0, overflow1)}, II сем: +${Math.max(0, overflow2)}).`, 'warning');
+          } else {
+            showToast(`Дати перераховано за графіком (${sched.sem1.length} / ${sched.sem2.length} доступних дат).`, 'success');
+          }
+        }
+      }
+
+      /* =====================================================================
+         11. EXCEL EXPORT (xlsx-js-style CDN — UTF-8, wrapText, widths, styles)
+         ===================================================================== */
+      function estimateRowHeightPt(texts, colWidths) {
+        let maxLines = 1;
+        for (let i = 0; i < texts.length; i++) {
+          const text = String(texts[i] ?? '');
+          if (!text) continue;
+          // Cyrillic glyphs are slightly wider than narrow Latin glyphs in Calibri/Arial
+          const effWidth = Math.max(6, Math.floor((colWidths[i] || 14) * 0.92));
+          const paragraphs = text.split(/\r?\n/);
+          let lines = 0;
+          paragraphs.forEach((p) => {
+            if (!p) {
+              lines += 1;
+              return;
+            }
+            // Word-aware rough wrapping estimate
+            const words = p.split(/\s+/);
+            let curLen = 0;
+            lines += 1;
+            words.forEach((w) => {
+              if (curLen === 0) {
+                curLen = w.length;
+                if (w.length > effWidth) {
+                  lines += Math.floor(w.length / effWidth);
+                  curLen = w.length % effWidth;
+                }
+              } else if (curLen + 1 + w.length <= effWidth) {
+                curLen += 1 + w.length;
+              } else {
+                lines += 1;
+                curLen = w.length;
+                if (w.length > effWidth) {
+                  lines += Math.floor(w.length / effWidth);
+                  curLen = w.length % effWidth;
+                }
+              }
+            });
+          });
+          if (lines > maxLines) maxLines = lines;
+        }
+        return Math.max(22, maxLines * 14.5 + 8);
+      }
+
+      function makeCellBorder(color = 'B8C6D8') {
+        const thin = { style: 'thin', color: { rgb: color } };
+        return { top: thin, bottom: thin, left: thin, right: thin };
+      }
+
+      function buildKTPSheet(titleText, subtitleText, rowsSpec, colWidths) {
+        const aoa = [];
+        const styles = []; // parallel sparse metadata
+        const merges = [];
+        const rowHeights = [];
+
+        // Row 0: Title
+        aoa.push([titleText, '', '', '', '', '', '', '']);
+        merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: 7 } });
+        rowHeights.push({ hpt: 28 });
+
+        // Row 1: Subtitle
+        aoa.push([subtitleText, '', '', '', '', '', '', '']);
+        merges.push({ s: { r: 1, c: 0 }, e: { r: 1, c: 7 } });
+        rowHeights.push({ hpt: 22 });
+
+        // Row 2: Spacer
+        aoa.push(['', '', '', '', '', '', '', '']);
+        rowHeights.push({ hpt: 8 });
+
+        // Row 3: Header (8 columns)
+        const headers = [
+          '№',
+          'Дата',
+          'Тема уроку',
+          'Навчальна ціль (дія учня)',
+          'Очікуваний результат та індекс НУШ',
+          'Групи результатів',
+          'Домашнє завдання (ДЗ)',
+          'Примітки',
+        ];
+        aoa.push(headers);
+        rowHeights.push({ hpt: 32 });
+
+        const headerRowIdx = 3;
+        let dataStripe = 0;
+
+        rowsSpec.forEach((spec) => {
+          const rIdx = aoa.length;
+          if (spec.type === 'semester') {
+            aoa.push([spec.label, '', '', '', '', '', '', '']);
+            merges.push({ s: { r: rIdx, c: 0 }, e: { r: rIdx, c: 7 } });
+            rowHeights.push({ hpt: 22 });
+            styles.push({ r: rIdx, kind: 'semester' });
+            dataStripe = 0;
+          } else if (spec.type === 'vacation') {
+            aoa.push(['—', `${formatDateUA(spec.vacation.start)} – ${formatDateUA(spec.vacation.end)}`, spec.vacation.name, '', '', '', '', '']);
+            merges.push({ s: { r: rIdx, c: 2 }, e: { r: rIdx, c: 7 } });
+            rowHeights.push({ hpt: 21 });
+            styles.push({ r: rIdx, kind: 'vacation' });
+          } else if (spec.type === 'total') {
+            aoa.push(['', 'Всього:', `${spec.count} год (уроків)`, '', '', '', '', '']);
+            merges.push({ s: { r: rIdx, c: 2 }, e: { r: rIdx, c: 7 } });
+            rowHeights.push({ hpt: 22 });
+            styles.push({ r: rIdx, kind: 'total' });
+          } else {
+            const l = spec.lesson;
+            const vals = [
+              spec.number,
+              formatDateUA(l.date),
+              l.topic || '',
+              l.learningGoal || '',
+              l.expectedResult || '',
+              formatGRText(l.resultGroups),
+              l.homework || '',
+              l.notes || '',
+            ];
+            aoa.push(vals);
+            rowHeights.push({ hpt: estimateRowHeightPt(vals, colWidths) });
+            styles.push({ r: rIdx, kind: 'lesson', even: dataStripe % 2 === 1 });
+            dataStripe += 1;
+          }
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = colWidths.map((wch) => ({ wch }));
+        ws['!rows'] = rowHeights;
+        ws['!merges'] = merges;
+        ws['!autofilter'] = { ref: `A${headerRowIdx + 1}:H${headerRowIdx + 1}` };
+
+        // Apply styles
+        const fontBase = { name: 'Calibri', sz: 10, color: { rgb: '1E293B' } };
+        const borderStd = makeCellBorder('B8C6D8');
+
+        // Title & subtitle
+        for (let c = 0; c <= 7; c++) {
+          const tRef = XLSX.utils.encode_cell({ r: 0, c });
+          const sRef = XLSX.utils.encode_cell({ r: 1, c });
+          ws[tRef].s = {
+            font: { name: 'Calibri', sz: 13, bold: true, color: { rgb: 'FFFFFF' } },
+            fill: { patternType: 'solid', fgColor: { rgb: '2F5496' } },
+            alignment: { horizontal: 'left', vertical: 'center', indent: 1, wrapText: true },
+          };
+          ws[sRef].s = {
+            font: { name: 'Calibri', sz: 9.5, italic: true, color: { rgb: '1F4E78' } },
+            fill: { patternType: 'solid', fgColor: { rgb: 'DCE6F1' } },
+            alignment: { horizontal: 'left', vertical: 'center', indent: 1, wrapText: true },
+          };
+          const hRef = XLSX.utils.encode_cell({ r: headerRowIdx, c });
+          ws[hRef].s = {
+            font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+            fill: { patternType: 'solid', fgColor: { rgb: '1F4E78' } },
+            alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+            border: makeCellBorder('16365C'),
+          };
+        }
+
+        // Data/marker rows
+        styles.forEach((st) => {
+          for (let c = 0; c <= 7; c++) {
+            const ref = XLSX.utils.encode_cell({ r: st.r, c });
+            if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+            if (st.kind === 'semester') {
+              ws[ref].s = {
+                font: { name: 'Calibri', sz: 10.5, bold: true, color: { rgb: '1F4E78' } },
+                fill: { patternType: 'solid', fgColor: { rgb: 'D9E2F3' } },
+                alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                border: borderStd,
+              };
+            } else if (st.kind === 'vacation') {
+              ws[ref].s = {
+                font: { name: 'Calibri', sz: 9.5, bold: true, color: { rgb: '7F6000' } },
+                fill: { patternType: 'solid', fgColor: { rgb: 'FFF2CC' } },
+                alignment: { horizontal: c <= 1 ? 'center' : 'left', vertical: 'center', wrapText: true },
+                border: makeCellBorder('E2C978'),
+              };
+            } else if (st.kind === 'total') {
+              ws[ref].s = {
+                font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '274E13' } },
+                fill: { patternType: 'solid', fgColor: { rgb: 'E2EFDA' } },
+                alignment: { horizontal: c === 1 ? 'right' : 'left', vertical: 'center', wrapText: true },
+                border: makeCellBorder('A9D18E'),
+              };
+            } else {
+              const bg = c === 5 ? 'EDF2F8' : st.even ? 'F5F8FC' : 'FFFFFF';
+              ws[ref].s = {
+                font: c === 5 ? { ...fontBase, bold: true, color: { rgb: '1F4E78' } } : fontBase,
+                fill: { patternType: 'solid', fgColor: { rgb: bg } },
+                alignment: {
+                  horizontal: c === 0 || c === 1 || c === 5 ? 'center' : 'left',
+                  vertical: 'top',
+                  wrapText: true,
+                },
+                border: borderStd,
+              };
+              if (c === 0) ws[ref].t = 'n';
+            }
+          }
+        });
+
+        // SheetJS/LibreOffice view options (freeze header)
+        ws['!views'] = [{ state: 'frozen', ySplit: headerRowIdx + 1, topLeftCell: `A${headerRowIdx + 2}` }];
+
+        return ws;
+      }
+
+      function buildSummarySheet() {
+        const c = state.config;
+        const normVac = normalizeVacations(c.vacations);
+        const s1 = state.lessons.filter((l) => l.semester === 1);
+        const s2 = state.lessons.filter((l) => l.semester === 2);
+        const gr1 = computeGRStats(s1);
+        const gr2 = computeGRStats(s2);
+        const weekdaysStr = c.weekdays.map((d) => WEEKDAY_FULL[d]).join(', ');
+
+        const aoa = [
+          [`Календарно-тематичне планування з інформатики (${c.grade} клас${Number(c.grade) >= 5 && Number(c.grade) <= 9 ? ', НУШ' : ''}, ${c.academicYear} н.р.)`, '', '', ''],
+          ['Зведена інформація, параметри графіка та баланс груп результатів (ГР1–ГР4)', '', '', ''],
+          ['', '', '', ''],
+          ['ЗАГАЛЬНІ ПАРАМЕТРИ', '', '', ''],
+          ['Навчальний предмет', 'Інформатика', '', ''],
+          ['Клас', String(c.grade), '', ''],
+          ['Навчальний рік', c.academicYear, '', ''],
+          ['Модельна навчальна програма', getSelectedProgramName(), '', ''],
+          ['Підручник', c.textbook || '—', '', ''],
+          ['Тижневе навантаження, год', Number(c.hoursPerWeek), '', ''],
+          ['Дні проведення уроків', weekdaysStr || '—', '', ''],
+          ['I семестр', `${formatDateUA(c.sem1Start)} – ${formatDateUA(c.sem1End)} (${s1.length} год)`, '', ''],
+          ['II семестр', `${formatDateUA(c.sem2Start)} – ${formatDateUA(c.sem2End)} (${s2.length} год)`, '', ''],
+          ['Всього за навчальний рік', `${s1.length + s2.length} год (уроків)`, '', ''],
+        ];
+
+        const merges = [
+          { s: { r: 0, c: 0 }, e: { r: 0, c: 3 } },
+          { s: { r: 1, c: 0 }, e: { r: 1, c: 3 } },
+          { s: { r: 3, c: 0 }, e: { r: 3, c: 3 } },
+        ];
+
+        for (let r = 4; r <= 13; r++) {
+          merges.push({ s: { r, c: 1 }, e: { r, c: 3 } });
+        }
+
+        normVac.forEach((v) => {
+          const r = aoa.length;
+          aoa.push([v.name, `${formatDateUA(v.start)} – ${formatDateUA(v.end)}`, '', '']);
+          merges.push({ s: { r, c: 1 }, e: { r, c: 3 } });
+        });
+
+        aoa.push(['', '', '', '']);
+        const grTitleRow = aoa.length;
+        aoa.push(['БАЛАНС ОЦІНЮВАННЯ ЗА ГРУПАМИ РЕЗУЛЬТАТІВ (ГР1–ГР4)', '', '', '']);
+        merges.push({ s: { r: grTitleRow, c: 0 }, e: { r: grTitleRow, c: 3 } });
+
+        const grHeadRow = aoa.length;
+        aoa.push(['Група результатів', 'I семестр (згадок)', 'II семестр (згадок)', 'Разом за рік']);
+
+        GR_LIST.forEach((g) => {
+          aoa.push([
+            `${g} — ${GR_META[g].label}`,
+            gr1.counts[g],
+            gr2.counts[g],
+            gr1.counts[g] + gr2.counts[g],
+          ]);
+        });
+
+        const colWidths = [36, 22, 22, 18];
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = colWidths.map((wch) => ({ wch }));
+        ws['!merges'] = merges;
+        ws['!rows'] = aoa.map((row, r) => ({ hpt: r === 0 ? 28 : r === 1 ? 20 : estimateRowHeightPt(row, colWidths) }));
+
+        const border = makeCellBorder('B8C6D8');
+        for (let r = 0; r < aoa.length; r++) {
+          for (let col = 0; col <= 3; col++) {
+            const ref = XLSX.utils.encode_cell({ r, c: col });
+            if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+            if (r === 0) {
+              ws[ref].s = {
+                font: { name: 'Calibri', sz: 12.5, bold: true, color: { rgb: 'FFFFFF' } },
+                fill: { patternType: 'solid', fgColor: { rgb: '2F5496' } },
+                alignment: { horizontal: 'left', vertical: 'center', indent: 1, wrapText: true },
+              };
+            } else if (r === 1) {
+              ws[ref].s = {
+                font: { name: 'Calibri', sz: 9.5, italic: true, color: { rgb: '1F4E78' } },
+                fill: { patternType: 'solid', fgColor: { rgb: 'DCE6F1' } },
+                alignment: { horizontal: 'left', vertical: 'center', indent: 1, wrapText: true },
+              };
+            } else if (r === 3 || r === grTitleRow) {
+              ws[ref].s = {
+                font: { name: 'Calibri', sz: 10.5, bold: true, color: { rgb: 'FFFFFF' } },
+                fill: { patternType: 'solid', fgColor: { rgb: '4472C4' } },
+                alignment: { horizontal: 'left', vertical: 'center', indent: 1, wrapText: true },
+                border,
+              };
+            } else if (r === grHeadRow) {
+              ws[ref].s = {
+                font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+                fill: { patternType: 'solid', fgColor: { rgb: '1F4E78' } },
+                alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                border,
+              };
+            } else if (r > 3 && r < grTitleRow - 1) {
+              ws[ref].s = {
+                font: { name: 'Calibri', sz: 10, bold: col === 0, color: { rgb: '1E293B' } },
+                fill: { patternType: 'solid', fgColor: { rgb: col === 0 ? 'EDF2F8' : 'FFFFFF' } },
+                alignment: { horizontal: 'left', vertical: 'center', wrapText: true },
+                border,
+              };
+            } else if (r > grHeadRow) {
+              ws[ref].s = {
+                font: { name: 'Calibri', sz: 10, bold: col === 3, color: { rgb: '1E293B' } },
+                fill: { patternType: 'solid', fgColor: { rgb: col === 3 ? 'E2EFDA' : r % 2 === 0 ? 'F5F8FC' : 'FFFFFF' } },
+                alignment: { horizontal: col === 0 ? 'left' : 'center', vertical: 'center', wrapText: true },
+                border,
+              };
+              if (col > 0) ws[ref].t = 'n';
+            }
+          }
+        }
+        return ws;
+      }
+
+      function buildWorkbookForExport() {
+        const c = state.config;
+        const normVac = normalizeVacations(c.vacations);
+        const colWidths = [6, 14, 34, 32, 36, 16, 30, 20];
+        const titleBase = `Календарно-тематичне планування: Інформатика, ${c.grade} клас (${c.academicYear} н.р.)`;
+        const subBase = `Модельна програма: ${getSelectedProgramShort()} | ${String(c.hoursPerWeek).replace('.', ',')} год/тиждень | Підручник: ${c.textbook || '—'}`;
+
+        // Full year rows
+        const yearRows = [];
+        const usedVac = new Set();
+        const s1StartDay = parseISODateToDay(c.sem1Start) ?? -Infinity;
+        const s1EndDay = parseISODateToDay(c.sem1End) ?? Infinity;
+        let prevSem = null;
+        state.lessons.forEach((l, i) => {
+          if (prevSem !== l.semester) {
+            yearRows.push({ type: 'semester', label: l.semester === 1 ? 'I СЕМЕСТР' : 'II СЕМЕСТР' });
+          }
+          const lDay = parseISODateToDay(l.date);
+          if (lDay !== null) {
+            normVac.forEach((v) => {
+              const key = `${v.start}_${v.end}_${v.name}`;
+              if (!usedVac.has(key) && v.endDay < lDay && v.endDay >= s1StartDay) {
+                usedVac.add(key);
+                yearRows.push({ type: 'vacation', vacation: v });
+              }
+            });
+          }
+          yearRows.push({ type: 'lesson', lesson: l, number: i + 1 });
+          prevSem = l.semester;
+        });
+        yearRows.push({ type: 'total', count: state.lessons.length });
+
+        // Sem I rows
+        const sem1Rows = [];
+        const s1Lessons = state.lessons.filter((l) => l.semester === 1);
+        const usedVac1 = new Set();
+        s1Lessons.forEach((l, i) => {
+          const lDay = parseISODateToDay(l.date);
+          if (lDay !== null) {
+            normVac.forEach((v) => {
+              const key = `${v.start}_${v.end}_${v.name}`;
+              if (!usedVac1.has(key) && v.endDay < lDay && v.endDay >= s1StartDay && v.startDay <= s1EndDay) {
+                usedVac1.add(key);
+                sem1Rows.push({ type: 'vacation', vacation: v });
+              }
+            });
+          }
+          sem1Rows.push({ type: 'lesson', lesson: l, number: i + 1 });
+        });
+        sem1Rows.push({ type: 'total', count: s1Lessons.length });
+
+        // Sem II rows
+        const sem2Rows = [];
+        const s2Lessons = state.lessons.filter((l) => l.semester === 2);
+        const startNo2 = s1Lessons.length;
+        const usedVac2 = new Set();
+        s2Lessons.forEach((l, i) => {
+          const lDay = parseISODateToDay(l.date);
+          if (lDay !== null) {
+            normVac.forEach((v) => {
+              const key = `${v.start}_${v.end}_${v.name}`;
+              if (!usedVac2.has(key) && v.endDay < lDay && v.endDay >= s1EndDay) {
+                usedVac2.add(key);
+                sem2Rows.push({ type: 'vacation', vacation: v });
+              }
+            });
+          }
+          sem2Rows.push({ type: 'lesson', lesson: l, number: startNo2 + i + 1 });
+        });
+        sem2Rows.push({ type: 'total', count: s2Lessons.length });
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, buildKTPSheet(titleBase, subBase, yearRows, colWidths), 'КТП (рік)');
+        XLSX.utils.book_append_sheet(wb, buildKTPSheet(`${titleBase} — I семестр`, subBase, sem1Rows, colWidths), 'I семестр');
+        XLSX.utils.book_append_sheet(wb, buildKTPSheet(`${titleBase} — II семестр`, subBase, sem2Rows, colWidths), 'II семестр');
+        XLSX.utils.book_append_sheet(wb, buildSummarySheet(), 'Огляд та ГР');
+        return wb;
+      }
+
+      function exportToExcel() {
+        if (typeof XLSX === 'undefined') {
+          showToast('Бібліотека SheetJS (xlsx-js-style) ще не завантажилась. Перевірте підключення до Інтернету.', 'error');
+          return;
+        }
+        if (state.lessons.length === 0) {
+          showToast('Спочатку згенеруйте КТП або заповніть шаблоном.', 'warning');
+          return;
+        }
+        try {
+          const wb = buildWorkbookForExport();
+          const yearSlug = String(state.config.academicYear || '2026_2027').replace(/[^\d]+/g, '_');
+          const fileName = `KTP_Informatyka_${state.config.grade}_klas_${yearSlug}.xlsx`;
+          XLSX.writeFile(wb, fileName);
+          showToast(`Файл «${fileName}» завантажено!`, 'success');
+        } catch (err) {
+          console.error('Excel export error:', err);
+          showToast(`Помилка експорту Excel: ${err.message}`, 'error');
+        }
+      }
+
+      /* =====================================================================
+         12. EVENT LISTENERS
+         ===================================================================== */
+      function bindEvents() {
+        // Sidebar toggle
+        document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+          state.sidebarOpen = !state.sidebarOpen;
+          document.getElementById('settings-sidebar').classList.toggle('hidden', !state.sidebarOpen);
+        });
+
+        // API key & model
+        const apiKeyInput = document.getElementById('api-key');
+        apiKeyInput.addEventListener('input', () => {
+          localStorage.setItem(STORAGE_KEY_API, apiKeyInput.value.trim());
+          updateApiStatusDot();
+        });
+        document.getElementById('btn-toggle-key').addEventListener('click', () => {
+          apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
+        });
+        document.getElementById('api-model').addEventListener('change', (e) => {
+          const val = e.target.value;
+          const customEl = document.getElementById('api-model-custom');
+          customEl.classList.toggle('hidden', val !== 'custom');
+          if (val === 'custom') {
+            localStorage.setItem(STORAGE_KEY_MODEL, customEl.value.trim());
+          } else {
+            localStorage.setItem(STORAGE_KEY_MODEL, val);
+          }
+        });
+        document.getElementById('api-model-custom').addEventListener('input', (e) => {
+          localStorage.setItem(STORAGE_KEY_MODEL, e.target.value.trim());
+        });
+
+        // Curriculum inputs
+        document.getElementById('cfg-grade').addEventListener('change', (e) => {
+          state.config.grade = e.target.value;
+          const p = PROGRAMS[state.config.programKey];
+          if (p) {
+            state.config.textbook = `Інформатика. ${state.config.grade} клас (${p.short})`;
+            document.getElementById('cfg-textbook').value = state.config.textbook;
+          }
+          scheduleSave();
+          updatePrintHeader();
+        });
+
+        document.getElementById('cfg-year').addEventListener('input', (e) => {
+          state.config.academicYear = e.target.value;
+          scheduleSave();
+          updatePrintHeader();
+        });
+
+        document.getElementById('cfg-program').addEventListener('change', (e) => {
+          state.config.programKey = e.target.value;
+          const customEl = document.getElementById('cfg-program-custom');
+          customEl.classList.toggle('hidden', e.target.value !== 'custom');
+          const p = PROGRAMS[e.target.value];
+          if (p) {
+            state.config.textbook = `Інформатика. ${state.config.grade} клас (${p.short})`;
+            document.getElementById('cfg-textbook').value = state.config.textbook;
+          }
+          scheduleSave();
+          updatePrintHeader();
+        });
+
+        document.getElementById('cfg-program-custom').addEventListener('input', (e) => {
+          state.config.programCustom = e.target.value;
+          scheduleSave();
+          updatePrintHeader();
+        });
+
+        document.getElementById('cfg-textbook').addEventListener('input', (e) => {
+          state.config.textbook = e.target.value;
+          scheduleSave();
+          updatePrintHeader();
+        });
+
+        document.getElementById('cfg-teacher').addEventListener('input', (e) => {
+          state.config.teacher = e.target.value;
+          scheduleSave();
+          updatePrintHeader();
+        });
+
+        document.getElementById('cfg-school').addEventListener('input', (e) => {
+          state.config.school = e.target.value;
+          scheduleSave();
+          updatePrintHeader();
+        });
+
+        // Hours per week
+        document.querySelectorAll('input[name="hoursPerWeek"]').forEach((r) => {
+          r.addEventListener('change', (e) => {
+            state.config.hoursPerWeek = Number(e.target.value);
+            populateBiweeklyDayOptions();
+            updateSchedulePreview();
+            scheduleSave();
+          });
+        });
+
+        // Semester dates
+        ['sem1-start', 'sem1-end', 'sem2-start', 'sem2-end'].forEach((id) => {
+          const prop = id.replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+          document.getElementById(`cfg-${id}`).addEventListener('change', (e) => {
+            state.config[prop] = e.target.value;
+            updateSchedulePreview();
+            scheduleSave();
+          });
+        });
+
+        // Weekdays
+        document.querySelectorAll('#weekday-checks input[type="checkbox"]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            state.config.weekdays = Array.from(document.querySelectorAll('#weekday-checks input:checked'))
+              .map((el) => Number(el.value))
+              .sort((a, b) => a - b);
+            populateBiweeklyDayOptions();
+            updateSchedulePreview();
+            scheduleSave();
+          });
+        });
+
+        // Biweekly options
+        document.getElementById('cfg-biweekly-day').addEventListener('change', (e) => {
+          state.config.biweeklyDay = Number(e.target.value);
+          updateSchedulePreview();
+          scheduleSave();
+        });
+        document.getElementById('cfg-biweekly-parity').addEventListener('change', (e) => {
+          state.config.biweeklyParity = Number(e.target.value);
+          updateSchedulePreview();
+          scheduleSave();
+        });
+
+        // Vacations dynamic events
+        document.getElementById('btn-add-vacation').addEventListener('click', () => {
+          state.config.vacations.push({
+            id: nextId('vac'),
+            name: 'Додаткові канікули',
+            start: state.config.sem2Start,
+            end: state.config.sem2Start,
+          });
+          renderVacationsForm();
+          updateSchedulePreview();
+          scheduleSave();
+        });
+
+        document.getElementById('vacations-list').addEventListener('input', (e) => {
+          const idx = e.target.dataset.vacIdx;
+          const field = e.target.dataset.vacField;
+          if (idx === undefined || !field) return;
+          state.config.vacations[Number(idx)][field] = e.target.value;
+          updateSchedulePreview();
+          if (state.filters.showVacations) renderTable();
+          scheduleSave();
+        });
+
+        document.getElementById('vacations-list').addEventListener('click', (e) => {
+          const rem = e.target.closest('[data-vac-remove]');
+          if (!rem) return;
+          state.config.vacations.splice(Number(rem.dataset.vacRemove), 1);
+          renderVacationsForm();
+          updateSchedulePreview();
+          if (state.filters.showVacations) renderTable();
+          scheduleSave();
+        });
+
+        // Generation & templates
+        document.getElementById('btn-generate-ai').addEventListener('click', generateWithGemini);
+        document.getElementById('btn-load-template').addEventListener('click', loadOfflineTemplate);
+        document.getElementById('btn-empty-template').addEventListener('click', loadOfflineTemplate);
+
+        // Export & print
+        document.getElementById('btn-export-xlsx-top').addEventListener('click', exportToExcel);
+        document.getElementById('btn-print-top').addEventListener('click', () => {
+          updatePrintHeader();
+          window.print();
+        });
+
+        // Toolbar filters
+        document.querySelectorAll('.sem-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            state.filters.semester = tab.dataset.sem;
+            document.querySelectorAll('.sem-tab').forEach((t) => {
+              const active = t.dataset.sem === state.filters.semester;
+              t.className = active
+                ? 'sem-tab px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-nush-800 shadow-sm transition'
+                : 'sem-tab px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition';
+            });
+            renderTable();
+          });
+        });
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+          state.filters.search = e.target.value;
+          renderTable();
+        });
+
+        document.getElementById('chk-show-vacations').addEventListener('change', (e) => {
+          state.filters.showVacations = e.target.checked;
+          renderTable();
+        });
+
+        document.getElementById('btn-filter-hw').addEventListener('click', () => {
+          state.filters.onlyEmptyHw = !state.filters.onlyEmptyHw;
+          updateAnalytics();
+          renderTable();
+        });
+
+        document.getElementById('btn-recalc-dates').addEventListener('click', () => recalculateDatesOnExistingLessons(true));
+
+        document.getElementById('btn-clear-draft').addEventListener('click', () => {
+          if (state.lessons.length === 0) return;
+          openConfirm('Очистити таблицю КТП?', 'Усі згенеровані та відредаговані уроки буде видалено з чернетки. Налаштування графіка залишаться.', () => {
+            state.lessons = [];
+            state.sourceLabel = '';
+            saveDraftNow();
+            renderAll();
+            showToast('Таблицю очищено.', 'info');
+          });
+        });
+
+        // Bottom add buttons
+        document.getElementById('btn-add-sem1').addEventListener('click', () => addLessonRow(null, 1));
+        document.getElementById('btn-add-sem2').addEventListener('click', () => addLessonRow(null, 2));
+
+        // Table delegated events (contenteditable edits + row actions)
+        const tbody = document.getElementById('ktp-tbody');
+        tbody.addEventListener('input', (e) => {
+          const cell = e.target.closest('[contenteditable="true"]');
+          if (!cell) return;
+          const id = cell.dataset.id;
+          const field = cell.dataset.field;
+          const lesson = state.lessons.find((l) => l.id === id);
+          if (!lesson || !field) return;
+
+          const val = cell.textContent;
+          if (field === 'date') {
+            // Accept DD.MM.YYYY or YYYY-MM-DD
+            const mUa = val.trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+            if (mUa) {
+              lesson.date = `${mUa[3]}-${mUa[2]}-${mUa[1]}`;
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
+              lesson.date = val.trim();
+            } else {
+              lesson.date = val.trim();
+            }
+          } else {
+            lesson[field] = val;
+          }
+
+          if (field === 'homework') {
+            cell.dataset.emptyHw = isHomeworkEmptyPages(val) ? 'true' : 'false';
+          }
+          scheduleSave();
+          updateAnalytics();
+        });
+
+        tbody.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+
+          if (action === 'toggle-gr') {
+            const gr = btn.dataset.gr;
+            const lesson = state.lessons.find((l) => l.id === id);
+            if (!lesson) return;
+            const set = new Set(lesson.resultGroups);
+            if (set.has(gr)) {
+              if (set.size > 1) set.delete(gr); // keep at least 1 GR
+            } else {
+              set.add(gr);
+            }
+            lesson.resultGroups = GR_LIST.filter((g) => set.has(g));
+            btn.className = `gr-pill ${lesson.resultGroups.includes(gr) ? GR_META[gr].pillActive : 'gr-pill-inactive'}`;
+            const printSpan = btn.closest('td')?.querySelector('.gr-print-text');
+            if (printSpan) printSpan.textContent = formatGRText(lesson.resultGroups);
+            scheduleSave();
+            updateAnalytics();
+          } else if (action === 'move-up') {
+            moveTopic(id, -1);
+          } else if (action === 'move-down') {
+            moveTopic(id, 1);
+          } else if (action === 'add-below') {
+            addLessonRow(id);
+          } else if (action === 'delete') {
+            deleteLessonRow(id);
+          }
+        });
+
+        // Confirm modal
+        document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('confirm-ok').addEventListener('click', () => {
+          const fn = confirmCallback;
+          closeConfirm();
+          if (fn) fn();
+        });
+        document.getElementById('confirm-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'confirm-modal') closeConfirm();
+        });
+
+        // Ctrl+S saves immediately
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            saveDraftNow();
+            showToast('Чернетку збережено локально.', 'success');
+          }
+        });
+      }
+
+      /* =====================================================================
+         13. INIT
+         ===================================================================== */
+      function init() {
+        loadFromStorage();
+        syncConfigToForm();
+        bindEvents();
+        renderAll();
+        if (state.lastSavedAt) {
+          const dt = new Date(state.lastSavedAt);
+          if (!Number.isNaN(dt.getTime())) {
+            const hh = String(dt.getHours()).padStart(2, '0');
+            const mm = String(dt.getMinutes()).padStart(2, '0');
+            const ss = String(dt.getSeconds()).padStart(2, '0');
+            document.getElementById('autosave-text').textContent = `Відновлено чернетку (${hh}:${mm}:${ss})`;
+          }
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
