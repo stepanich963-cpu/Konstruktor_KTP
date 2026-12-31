@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Конструктор КТП з інформатики (НУШ)</title>
+  <title>Конструктор КТП (НУШ)</title>
 
   <!-- Google Fonts: Inter (Cyrillic support) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -275,8 +275,9 @@
           </svg>
         </button>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight flex items-center gap-2">
-            <span>Конструктор КТП з інформатики</span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight flex items-center gap-2 flex-wrap">
+            <span>Конструктор КТП</span>
+            <span id="header-subject-badge" class="text-[11px] font-semibold bg-white/15 text-white border border-white/25 px-2 py-0.5 rounded-full">Інформатика</span>
             <span class="text-[11px] font-semibold uppercase tracking-wider bg-sky-400/25 text-sky-100 border border-sky-300/40 px-2 py-0.5 rounded-full">НУШ</span>
           </h1>
           <p class="text-[11px] text-slate-300 hidden sm:block">Автоматичний розрахунок дат · Методична ШІ-генерація (Gemini) · Редагування · Експорт у Excel та PDF</p>
@@ -361,6 +362,29 @@
           <span>Навчальні параметри</span>
         </h2>
 
+        <div>
+          <label for="cfg-subject" class="block text-xs font-medium text-slate-600 mb-1">Навчальний предмет</label>
+          <select id="cfg-subject"
+            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none">
+            <option value="informatyka">Інформатика (ІФО)</option>
+            <option value="math">Математика / Алгебра / Геометрія (МАО)</option>
+            <option value="ukrmova">Українська мова (МОВ)</option>
+            <option value="ukrlit">Українська література (МОВ)</option>
+            <option value="eng">Іноземна мова — англійська (ІНО)</option>
+            <option value="history">Історія України / Всесвітня історія (ГІО)</option>
+            <option value="physics">Фізика (ПРО)</option>
+            <option value="chemistry">Хімія (ПРО)</option>
+            <option value="biology">Біологія (ПРО)</option>
+            <option value="geography">Географія (ПРО)</option>
+            <option value="tech">Технології (ТЕО)</option>
+            <option value="art">Мистецтво (МИО)</option>
+            <option value="pe">Фізична культура (ФІО)</option>
+            <option value="custom">Інший предмет (ввести вручну)</option>
+          </select>
+          <input id="cfg-subject-custom" type="text" placeholder="Введіть назву предмета"
+            class="hidden mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
+        </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="cfg-grade" class="block text-xs font-medium text-slate-600 mb-1">Клас</label>
@@ -395,13 +419,6 @@
           <label for="cfg-program" class="block text-xs font-medium text-slate-600 mb-1">Модельна навчальна програма</label>
           <select id="cfg-program"
             class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none">
-            <option value="ryvkind">Й. Я. Ривкінд, Т. І. Лисенко, Л. А. Чернікова, В. В. Шакотько</option>
-            <option value="morze">Н. В. Морзе, О. В. Барна</option>
-            <option value="zavadskyi">І. О. Завадський, І. В. Стеценко, Г. М. Левченко</option>
-            <option value="bondarenko">О. О. Бондаренко, В. В. Ластовецький, О. П. Пилипчук, Є. А. Шестопалов</option>
-            <option value="korshunova">О. В. Коршунова, І. О. Завадський</option>
-            <option value="ovcharuk">О. В. Овчарук, І. М. Іванюк та ін.</option>
-            <option value="custom">Інша програма (ввести вручну)</option>
           </select>
           <input id="cfg-program-custom" type="text" placeholder="Введіть авторів / назву програми"
             class="hidden mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
@@ -409,7 +426,7 @@
 
         <div>
           <label for="cfg-textbook" class="block text-xs font-medium text-slate-600 mb-1">Підручник (за потреби уточніть)</label>
-          <input id="cfg-textbook" type="text" placeholder="Наприклад: Інформатика. 5 клас (Й. Я. Ривкінд та ін.)"
+          <input id="cfg-textbook" type="text" placeholder="Наприклад: назва підручника та автори"
             class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-nush-500 focus:ring-2 focus:ring-nush-500/20 outline-none" />
         </div>
 
@@ -427,6 +444,18 @@
             <label class="cursor-pointer">
               <input type="radio" name="hoursPerWeek" value="2" class="sr-only peer" />
               <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 peer-checked:bg-nush-700 peer-checked:text-white peer-checked:border-nush-700 transition">2 год</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="hoursPerWeek" value="3" class="sr-only peer" />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 peer-checked:bg-nush-700 peer-checked:text-white peer-checked:border-nush-700 transition">3 год</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="hoursPerWeek" value="4" class="sr-only peer" />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 peer-checked:bg-nush-700 peer-checked:text-white peer-checked:border-nush-700 transition">4 год</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="hoursPerWeek" value="5" class="sr-only peer" />
+              <span class="block text-center py-1.5 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 peer-checked:bg-nush-700 peer-checked:text-white peer-checked:border-nush-700 transition">5 год</span>
             </label>
           </div>
         </div>
@@ -608,7 +637,7 @@
         <div class="flex justify-between items-start border-b-2 border-slate-800 pb-2 mb-2">
           <div>
             <div id="print-school" class="text-[9pt] uppercase tracking-wide text-slate-600 font-semibold"></div>
-            <h1 id="print-title" class="text-[13pt] font-bold text-slate-900">Календарно-тематичне планування з інформатики</h1>
+            <h1 id="print-title" class="text-[13pt] font-bold text-slate-900">Календарно-тематичне планування</h1>
             <div id="print-subtitle" class="text-[8.5pt] text-slate-700 mt-0.5"></div>
           </div>
           <div id="print-meta-right" class="text-right text-[8pt] text-slate-700 leading-snug"></div>
@@ -765,7 +794,7 @@
       <!-- Print-only Signature Footer -->
       <div class="print-only print-signatures">
         <div>
-          <div class="font-semibold">Учитель інформатики:</div>
+          <div id="print-teacher-role" class="font-semibold">Учитель:</div>
           <div class="mt-4">_______________________ / <span id="print-teacher-sign">____________________</span> /</div>
         </div>
         <div class="text-right">
@@ -813,40 +842,237 @@
         ГР4: { short: 'ГР4', label: 'Безпечна й етична діяльність', colorHex: '#b45309', barClass: 'bg-amber-500', pillActive: 'gr-4-active' },
       };
 
-      const PROGRAMS = {
-        ryvkind: {
-          name: '«Інформатика» (автори: Й. Я. Ривкінд, Т. І. Лисенко, Л. А. Чернікова, В. В. Шакотько)',
-          short: 'Й. Я. Ривкінд та ін.',
-          textbook: 'Інформатика (Й. Я. Ривкінд, Т. І. Лисенко, Л. А. Чернікова, В. В. Шакотько)',
+      const SUBJECTS = {
+        informatyka: {
+          name: 'Інформатика',
+          slug: 'Informatyka',
+          areaCode: 'ІФО',
+          grLabels: {
+            ГР1: 'Працює з інформацією',
+            ГР2: 'Створює інформ. продукти',
+            ГР3: 'Працює в цифровому сер.',
+            ГР4: 'Безпечна й етична діяльність',
+          },
+          programs: {
+            ryvkind: { name: '«Інформатика» (Й. Я. Ривкінд, Т. І. Лисенко, Л. А. Чернікова, В. В. Шакотько)', short: 'Й. Я. Ривкінд та ін.' },
+            morze: { name: '«Інформатика» (Н. В. Морзе, О. В. Барна)', short: 'Н. В. Морзе, О. В. Барна' },
+            zavadskyi: { name: '«Інформатика» (І. О. Завадський, І. В. Стеценко, Г. М. Левченко)', short: 'І. О. Завадський та ін.' },
+            bondarenko: { name: '«Інформатика» (О. О. Бондаренко та ін.)', short: 'О. О. Бондаренко та ін.' },
+            korshunova: { name: '«Інформатика» (О. В. Коршунова, І. О. Завадський)', short: 'О. В. Коршунова, І. О. Завадський' },
+            ovcharuk: { name: '«Інформатика» (О. В. Овчарук, І. М. Іванюк та ін.)', short: 'О. В. Овчарук та ін.' },
+          },
         },
-        morze: {
-          name: '«Інформатика» (автори: Н. В. Морзе, О. В. Барна)',
-          short: 'Н. В. Морзе, О. В. Барна',
-          textbook: 'Інформатика (Н. В. Морзе, О. В. Барна)',
+        math: {
+          name: 'Математика',
+          slug: 'Matematyka',
+          areaCode: 'МАО',
+          grLabels: {
+            ГР1: 'Досліджує ситуації та створює мат. моделі',
+            ГР2: 'Розв’язує математичні задачі',
+            ГР3: 'Інтерпретує та критично аналізує результати',
+            ГР4: 'Обґрунтовує, оцінює власні досягнення',
+          },
+          programs: {
+            ister: { name: '«Математика» (О. С. Істер)', short: 'О. С. Істер' },
+            merzlyak: { name: '«Математика» (А. Г. Мерзляк, В. Б. Полонський, М. С. Якір)', short: 'А. Г. Мерзляк та ін.' },
+            tarasenkova: { name: '«Математика» (Н. А. Тарасенкова та ін.)', short: 'Н. А. Тарасенкова та ін.' },
+            bezuhlyi: { name: '«Математика» (С. О. Скворцова, Н. А. Тарасенкова та ін.)', short: 'С. О. Скворцова та ін.' },
+          },
         },
-        zavadskyi: {
-          name: '«Інформатика» (автори: І. О. Завадський, І. В. Стеценко, Г. М. Левченко)',
-          short: 'І. О. Завадський та ін.',
-          textbook: 'Інформатика (І. О. Завадський, І. В. Стеценко, Г. М. Левченко)',
+        ukrmova: {
+          name: 'Українська мова',
+          slug: 'Ukrainska_mova',
+          areaCode: 'МОВ',
+          grLabels: {
+            ГР1: 'Усно взаємодіє',
+            ГР2: 'Працює з текстом',
+            ГР3: 'Письмово взаємодіє',
+            ГР4: 'Досліджує мовлення',
+          },
+          programs: {
+            zabolotni: { name: '«Українська мова» (О. В. Заболотний, В. В. Заболотний)', short: 'О. В. та В. В. Заболотні' },
+            avramenko: { name: '«Українська мова» (О. Авраменко)', short: 'О. Авраменко' },
+            holub: { name: '«Українська мова» (Н. Б. Голуб, О. М. Горошкіна)', short: 'Н. Б. Голуб, О. М. Горошкіна' },
+            onatii: { name: '«Українська мова» (А. В. Онатій, Т. П. Ткачук)', short: 'А. В. Онатій, Т. П. Ткачук' },
+          },
         },
-        bondarenko: {
-          name: '«Інформатика» (автори: О. О. Бондаренко, В. В. Ластовецький, О. П. Пилипчук, Є. А. Шестопалов)',
-          short: 'О. О. Бондаренко та ін.',
-          textbook: 'Інформатика (О. О. Бондаренко та ін.)',
+        ukrlit: {
+          name: 'Українська література',
+          slug: 'Ukrainska_literatura',
+          areaCode: 'МОВ',
+          grLabels: {
+            ГР1: 'Усно взаємодіє',
+            ГР2: 'Працює з текстом',
+            ГР3: 'Письмово взаємодіє',
+            ГР4: 'Досліджує мовлення / художній текст',
+          },
+          programs: {
+            yatsenko: { name: '«Українська література» (Т. О. Яценко та ін.)', short: 'Т. О. Яценко та ін.' },
+            zabolotni_lit: { name: '«Українська література» (О. В. Заболотний, В. В. Заболотний)', short: 'О. В. та В. В. Заболотні' },
+            arkhypova: { name: '«Українська література» (В. П. Архипова та ін.)', short: 'В. П. Архипова та ін.' },
+            avramenko_lit: { name: '«Українська література» (О. Авраменко)', short: 'О. Авраменко' },
+          },
         },
-        korshunova: {
-          name: '«Інформатика» (автори: О. В. Коршунова, І. О. Завадський)',
-          short: 'О. В. Коршунова, І. О. Завадський',
-          textbook: 'Інформатика (О. В. Коршунова, І. О. Завадський)',
+        eng: {
+          name: 'Англійська мова',
+          slug: 'Angliyska_mova',
+          areaCode: 'ІНО',
+          grLabels: {
+            ГР1: 'Сприйняття усної інформації (Listening)',
+            ГР2: 'Сприйняття письмових текстів (Reading)',
+            ГР3: 'Усна взаємодія та висловлювання (Speaking)',
+            ГР4: 'Письмова взаємодія та висловлювання (Writing)',
+          },
+          programs: {
+            kosta: { name: '«Іноземна мова» (Prepare / Дж. Коста, М. Вільямс)', short: 'Prepare (Дж. Коста)' },
+            karpiuk: { name: '«Іноземна мова» (О. Д. Карпюк)', short: 'О. Д. Карпюк' },
+            mitchell: { name: '«Іноземна мова» (Full Blast / Г. К. Мітчелл)', short: 'Full Blast (Г. К. Мітчелл)' },
+            zadorozhna: { name: '«Іноземна мова» (І. П. Задорожна та ін.)', short: 'І. П. Задорожна та ін.' },
+          },
         },
-        ovcharuk: {
-          name: '«Інформатика» (автори: О. В. Овчарук, І. М. Іванюк та ін.)',
-          short: 'О. В. Овчарук та ін.',
-          textbook: 'Інформатика (О. В. Овчарук та ін.)',
+        history: {
+          name: 'Історія',
+          slug: 'Istoriya',
+          areaCode: 'ГІО',
+          grLabels: {
+            ГР1: 'Орієнтується в історичному часі та просторі',
+            ГР2: 'Працює з інформацією історичного змісту',
+            ГР3: 'Виявляє здатність до співпраці й толерантності',
+            ГР4: 'Критично осмислює й обґрунтовує позицію',
+          },
+          programs: {
+            hisem: { name: '«Історія» (О. В. Гісем та ін.)', short: 'О. В. Гісем та ін.' },
+            shchupak: { name: '«Історія» (І. Я. Щупак та ін.)', short: 'І. Я. Щупак та ін.' },
+            pometun: { name: '«Історія» (О. І. Пометун та ін.)', short: 'О. І. Пометун та ін.' },
+            vlasov: { name: '«Історія» (В. С. Власов та ін.)', short: 'В. С. Власов та ін.' },
+          },
+        },
+        physics: {
+          name: 'Фізика',
+          slug: 'Fizyka',
+          areaCode: 'ПРО',
+          grLabels: {
+            ГР1: 'Досліджує природу',
+            ГР2: 'Здійснює пошук та опрацьовує інформацію',
+            ГР3: 'Усвідомлює закономірності природи',
+            ГР4: 'Оцінює результати та застосовує на практиці',
+          },
+          programs: {
+            barjakhtar: { name: '«Фізика» (В. Г. Бар’яхтар та ін.)', short: 'В. Г. Бар’яхтар та ін.' },
+            holovko: { name: '«Фізика» (М. В. Головко та ін.)', short: 'М. В. Головко та ін.' },
+            maksymovych: { name: '«Фізика» (З. Ю. Максимович та ін.)', short: 'З. Ю. Максимович та ін.' },
+          },
+        },
+        chemistry: {
+          name: 'Хімія',
+          slug: 'Khimiya',
+          areaCode: 'ПРО',
+          grLabels: {
+            ГР1: 'Досліджує природу та речовини',
+            ГР2: 'Здійснює пошук та опрацьовує інформацію',
+            ГР3: 'Усвідомлює закономірності природи',
+            ГР4: 'Оцінює результати й безпечно застосовує',
+          },
+          programs: {
+            hryhorovych: { name: '«Хімія» (О. В. Григорович)', short: 'О. В. Григорович' },
+            yaroshenko: { name: '«Хімія» (О. Г. Ярошенко)', short: 'О. Г. Ярошенко' },
+            savchyn: { name: '«Хімія» (М. М. Савчин)', short: 'М. М. Савчин' },
+          },
+        },
+        biology: {
+          name: 'Біологія',
+          slug: 'Biolohiya',
+          areaCode: 'ПРО',
+          grLabels: {
+            ГР1: 'Досліджує живу природу',
+            ГР2: 'Здійснює пошук та опрацьовує інформацію',
+            ГР3: 'Усвідомлює закономірності природи',
+            ГР4: 'Оцінює результати й дбає про здоров’я',
+          },
+          programs: {
+            balan: { name: '«Біологія» (П. Г. Балан та ін.)', short: 'П. Г. Балан та ін.' },
+            zadorozhnyi_bio: { name: '«Біологія» (К. М. Задорожний)', short: 'К. М. Задорожний' },
+            sobol: { name: '«Біологія» (В. І. Соболь)', short: 'В. І. Соболь' },
+          },
+        },
+        geography: {
+          name: 'Географія',
+          slug: 'Heohrafiya',
+          areaCode: 'ПРО',
+          grLabels: {
+            ГР1: 'Досліджує природу та геопростір',
+            ГР2: 'Працює з картами й інформацією',
+            ГР3: 'Усвідомлює закономірності природи',
+            ГР4: 'Оцінює вплив людини та застосовує знання',
+          },
+          programs: {
+            kobernik: { name: '«Географія» (С. Г. Кобернік, Р. Р. Коваленко)', short: 'С. Г. Кобернік та ін.' },
+            hilberg: { name: '«Географія» (Т. Г. Гільберг та ін.)', short: 'Т. Г. Гільберг та ін.' },
+            dovhan: { name: '«Географія» (Г. Д. Довгань та ін.)', short: 'Г. Д. Довгань та ін.' },
+          },
+        },
+        tech: {
+          name: 'Технології',
+          slug: 'Tekhnolohiyi',
+          areaCode: 'ТЕО',
+          grLabels: {
+            ГР1: 'Втілює задум у готовий продукт',
+            ГР2: 'Творчо застосовує технології',
+            ГР3: 'Дбає про власний побут і безпеку',
+            ГР4: 'Оцінює якість та етичність діяльності',
+          },
+          programs: {
+            khodzytska: { name: '«Технології» (І. Ю. Ходзицька та ін.)', short: 'І. Ю. Ходзицька та ін.' },
+            tereshchuk: { name: '«Технології» (А. І. Терещук та ін.)', short: 'А. І. Терещук та ін.' },
+          },
+        },
+        art: {
+          name: 'Мистецтво',
+          slug: 'Mystetstvo',
+          areaCode: 'МИО',
+          grLabels: {
+            ГР1: 'Пізнає мистецтво та художні образи',
+            ГР2: 'Художньо-творча діяльність',
+            ГР3: 'Емоційний відгук та оцінювання',
+            ГР4: 'Мистецька комунікація',
+          },
+          programs: {
+            masol: { name: '«Мистецтво» (Л. М. Масол)', short: 'Л. М. Масол' },
+            kalinichenko: { name: '«Мистецтво» (О. В. Калініченко та ін.)', short: 'О. В. Калініченко та ін.' },
+            kondratova: { name: '«Мистецтво» (Л. Г. Кондратова)', short: 'Л. Г. Кондратова' },
+          },
+        },
+        pe: {
+          name: 'Фізична культура',
+          slug: 'Fizkultura',
+          areaCode: 'ФІО',
+          grLabels: {
+            ГР1: 'Дбає про здоров’я та безпеку',
+            ГР2: 'Розвиває фізичні якості',
+            ГР3: 'Співпрацює в команді й іграх',
+            ГР4: 'Рефлексія та здоровий спосіб життя',
+          },
+          programs: {
+            pedan: { name: '«Фізична культура» (О. С. Педан та ін.)', short: 'О. С. Педан та ін.' },
+          },
+        },
+        custom: {
+          name: '',
+          slug: 'Predmet',
+          areaCode: 'НУШ',
+          grLabels: {
+            ГР1: 'Сприйняття й аналіз інформації',
+            ГР2: 'Застосування знань і дослідження',
+            ГР3: 'Практична / творча діяльність',
+            ГР4: 'Відповідальність і самооцінювання',
+          },
+          programs: {},
         },
       };
 
       const DEFAULT_CONFIG = {
+        subjectKey: 'informatyka',
+        subjectCustom: '',
         grade: '5',
         academicYear: '2026/2027',
         programKey: 'ryvkind',
@@ -1148,20 +1374,73 @@
         return /с\.\s*\[\s*\]/i.test(s);
       }
 
+      function getSubjectPreset() {
+        return SUBJECTS[state.config.subjectKey] || SUBJECTS.informatyka;
+      }
+
+      function getSelectedSubjectName() {
+        if (state.config.subjectKey === 'custom') {
+          return (state.config.subjectCustom || '').trim() || 'Навчальний предмет';
+        }
+        return getSubjectPreset().name || 'Інформатика';
+      }
+
+      function getSubjectSlug() {
+        const key = state.config.subjectKey;
+        if (key !== 'custom' && SUBJECTS[key]?.slug) return SUBJECTS[key].slug;
+        const raw = getSelectedSubjectName();
+        const map = { а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',є:'ye',ж:'zh',з:'z',и:'y',і:'i',ї:'yi',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ю:'yu',я:'ya',ь:'',ъ:'',"'" :'' };
+        const translit = raw.toLowerCase().split('').map((ch) => (ch in map ? map[ch] : /[a-z0-9]/.test(ch) ? ch : '_')).join('').replace(/_+/g, '_').replace(/^_|_$/g, '');
+        return translit ? translit.charAt(0).toUpperCase() + translit.slice(1) : 'Predmet';
+      }
+
+      function syncGRLabelsForSubject() {
+        const labels = getSubjectPreset().grLabels;
+        GR_LIST.forEach((g) => {
+          if (labels && labels[g]) GR_META[g].label = labels[g];
+        });
+      }
+
       function getSelectedProgramName() {
         const cfg = state.config;
-        if (cfg.programKey === 'custom') {
-          return (cfg.programCustom || '').trim() || 'Модельна навчальна програма з інформатики (НУШ)';
+        const progs = getSubjectPreset().programs || {};
+        if (cfg.programKey === 'custom' || !progs[cfg.programKey]) {
+          return (cfg.programCustom || '').trim() || `Модельна навчальна програма: ${getSelectedSubjectName()} (НУШ)`;
         }
-        return PROGRAMS[cfg.programKey]?.name || PROGRAMS.ryvkind.name;
+        return progs[cfg.programKey].name;
       }
 
       function getSelectedProgramShort() {
         const cfg = state.config;
-        if (cfg.programKey === 'custom') {
+        const progs = getSubjectPreset().programs || {};
+        if (cfg.programKey === 'custom' || !progs[cfg.programKey]) {
           return (cfg.programCustom || '').trim() || 'Власна програма';
         }
-        return PROGRAMS[cfg.programKey]?.short || PROGRAMS.ryvkind.short;
+        return progs[cfg.programKey].short;
+      }
+
+      function populateProgramOptions() {
+        const sel = document.getElementById('cfg-program');
+        const customEl = document.getElementById('cfg-program-custom');
+        const progs = getSubjectPreset().programs || {};
+        const keys = Object.keys(progs);
+        sel.innerHTML = '';
+        keys.forEach((k) => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = progs[k].short;
+          sel.appendChild(opt);
+        });
+        const optCustom = document.createElement('option');
+        optCustom.value = 'custom';
+        optCustom.textContent = 'Інша програма (ввести вручну)';
+        sel.appendChild(optCustom);
+
+        if (state.config.programKey !== 'custom' && !progs[state.config.programKey]) {
+          state.config.programKey = keys.length > 0 ? keys[0] : 'custom';
+        }
+        sel.value = state.config.programKey;
+        customEl.classList.toggle('hidden', state.config.programKey !== 'custom');
       }
 
       function showToast(message, type = 'info') {
@@ -1266,11 +1545,16 @@
 
       function syncConfigToForm() {
         const c = state.config;
+        if (!c.subjectKey || !SUBJECTS[c.subjectKey]) c.subjectKey = 'informatyka';
+        document.getElementById('cfg-subject').value = c.subjectKey;
+        document.getElementById('cfg-subject-custom').value = c.subjectCustom || '';
+        document.getElementById('cfg-subject-custom').classList.toggle('hidden', c.subjectKey !== 'custom');
+        syncGRLabelsForSubject();
+
         document.getElementById('cfg-grade').value = c.grade;
         document.getElementById('cfg-year').value = c.academicYear;
-        document.getElementById('cfg-program').value = c.programKey;
+        populateProgramOptions();
         document.getElementById('cfg-program-custom').value = c.programCustom || '';
-        document.getElementById('cfg-program-custom').classList.toggle('hidden', c.programKey !== 'custom');
         document.getElementById('cfg-textbook').value = c.textbook || '';
         document.getElementById('cfg-teacher').value = c.teacher || '';
         document.getElementById('cfg-school').value = c.school || '';
@@ -1330,17 +1614,23 @@
       function updatePrintHeader() {
         const c = state.config;
         const sched = calculateScheduleDates(c);
+        const subjName = getSelectedSubjectName();
         const sem1Count = state.lessons.filter((l) => l.semester === 1).length || sched.sem1.length;
         const sem2Count = state.lessons.filter((l) => l.semester === 2).length || sched.sem2.length;
 
+        const badgeEl = document.getElementById('header-subject-badge');
+        if (badgeEl) badgeEl.textContent = subjName;
+        document.title = `Конструктор КТП — ${subjName} (НУШ)`;
+
         document.getElementById('print-school').textContent = c.school || '';
-        document.getElementById('print-title').textContent = `Календарно-тематичне планування з інформатики (${c.grade} клас${Number(c.grade) >= 5 && Number(c.grade) <= 9 ? ', НУШ' : ''}, ${c.academicYear} н.р.)`;
+        document.getElementById('print-title').textContent = `Календарно-тематичне планування: ${subjName} (${c.grade} клас${Number(c.grade) >= 5 && Number(c.grade) <= 9 ? ', НУШ' : ''}, ${c.academicYear} н.р.)`;
         document.getElementById('print-subtitle').textContent = `Модельна програма: ${getSelectedProgramName()} | Підручник: ${c.textbook || '—'}`;
         const vacStr = sched.vacations.map((v) => `${v.name}: ${formatDateUA(v.start)}–${formatDateUA(v.end)}`).join('; ');
         document.getElementById('print-meta-right').innerHTML = `
           <div>Навантаження: <strong>${String(c.hoursPerWeek).replace('.', ',')} год/тижд.</strong> (${sem1Count} + ${sem2Count} = <strong>${sem1Count + sem2Count} год</strong>)</div>
           <div>${escapeHtml(vacStr || 'Без канікул')}</div>
         `;
+        document.getElementById('print-teacher-role').textContent = `Учитель (${subjName}):`;
         document.getElementById('print-teacher-sign').textContent = c.teacher || '____________________';
       }
 
@@ -1350,6 +1640,10 @@
       function buildSemesterPrompt(semester, count, cfg, prevTopics = []) {
         const gradeNum = Number(cfg.grade);
         const isNush = gradeNum >= 5 && gradeNum <= 9;
+        const subjName = getSelectedSubjectName();
+        const preset = getSubjectPreset();
+        const areaCode = preset.areaCode || 'НУШ';
+        const grDesc = GR_LIST.map((g) => `${g} (${GR_META[g].label})`).join('; ');
         const progName = getSelectedProgramName();
         const textbook = cfg.textbook || progName;
 
@@ -1358,11 +1652,11 @@
           : '';
 
         const indexHint = isNush
-          ? `Використовуй реалістичні індекси очікуваних результатів Державного стандарту базової середньої освіти для галузі ІФО (наприклад: [${gradeNum <= 6 ? 6 : 9} ІФО 1.1.1], [${gradeNum <= 6 ? 6 : 9} ІФО 2.4.3-1], [${gradeNum <= 6 ? 6 : 9} ІФО 3.1.2], [${gradeNum <= 6 ? 6 : 9} ІФО 4.1.1]).`
+          ? `Використовуй реалістичні індекси очікуваних результатів Державного стандарту базової середньої освіти для освітньої галузі ${areaCode} (наприклад: [${gradeNum <= 6 ? 6 : 9} ${areaCode} 1.1.1], [${gradeNum <= 6 ? 6 : 9} ${areaCode} 2.2.1], [${gradeNum <= 6 ? 6 : 9} ${areaCode} 3.1.2], [${gradeNum <= 6 ? 6 : 9} ${areaCode} 4.1.1]).`
           : `Формулюй очікувані результати відповідно до чинного Державного стандарту для ${gradeNum} класу.`;
 
-        return `Ти — досвідчений український методист з інформатики (НУШ).
-Склади календарно-тематичне планування (КТП) з інформатики для ${cfg.grade} класу (${cfg.academicYear} н.р.), ${semester === 1 ? 'I' : 'II'} семестр.
+        return `Ти — досвідчений український методист із навчального предмета «${subjName}» (НУШ).
+Склади календарно-тематичне планування (КТП) із предмета «${subjName}» для ${cfg.grade} класу (${cfg.academicYear} н.р.), ${semester === 1 ? 'I' : 'II'} семестр.
 Модельна навчальна програма: ${progName}.
 Підручник: ${textbook}.
 Навантаження: ${String(cfg.hoursPerWeek).replace('.', ',')} год/тиждень.
@@ -1372,12 +1666,12 @@ ${continuityNote}
 
 ОБОВ'ЯЗКОВІ МЕТОДИЧНІ ВИМОГИ:
 1. Дати НЕ генеруй — дати та нумерація розраховуються алгоритмом окремо.
-2. Поле "topic": розподіляй по розділах/темах модельної програми (позначай початок розділу на початку відповідного уроку, наприклад «Тема 1. Інформаційні процеси та системи. Повідомлення, дані, інформація.»). Включай уроки узагальнення/систематизації після розділів та підсумковий урок наприкінці семестру.
-3. Поле "learningGoal": конкретна дія учня (починай з дієслова: пояснити, застосувати, створити, проаналізувати, дослідити, порівняти тощо).
+2. Поле "topic": розподіляй по розділах/темах модельної програми (позначай початок розділу на початку відповідного уроку, наприклад «Тема 1. [Назва розділу]. [Тема першого уроку].»). Включай уроки узагальнення/систематизації та тематичного/підсумкового оцінювання після розділів і наприкінці семестру.
+3. Поле "learningGoal": конкретна дія учня (починай з дієслова: пояснити, застосувати, розв’язати, створити, проаналізувати, дослідити, порівняти тощо).
 4. Поле "expectedResult": очікуваний результат + індекс НУШ. ${indexHint}
-5. Поле "resultGroups": масив із груп результатів серед ["ГР1","ГР2","ГР3","ГР4"]. Забезпеч РІВНОМІРНЕ ПОКРИТТЯ ВСІХ 4 ГРУП РЕЗУЛЬТАТІВ (ГР1, ГР2, ГР3, ГР4) протягом цього семестру! Особливо не забувай про ГР4 (безпечна, відповідальна, етична цифрова діяльність, авторське право, цифрова гігієна, доброчесність).
-6. Поле "homework": СУВОРО за шаблоном «§ [номер], с. [ ] — [коротке завдання]», щоб учитель міг швидко вписати номери сторінок вручну. Залишай порожні квадратні дужки "[ ]" після "с."! Наприклад: «§ 1.2, с. [ ] — навести 3 приклади інформаційних систем у повсякденному житті.» (Для останнього підсумкового уроку можна «Повторити §§ ..., с. [ ] — самооцінювання навчальних досягнень.»)
-7. Поле "notes": короткі примітки (наприклад, «Урок узагальнення», «Можливий резерв/корекція», або порожній рядок "").
+5. Поле "resultGroups": масив із груп результатів серед ["ГР1","ГР2","ГР3","ГР4"] відповідно до предмета «${subjName}»: ${grDesc}. Забезпеч РІВНОМІРНЕ ПОКРИТТЯ ВСІХ 4 ГРУП РЕЗУЛЬТАТІВ (ГР1, ГР2, ГР3, ГР4) протягом цього семестру!
+6. Поле "homework": СУВОРО за шаблоном «§ [номер], с. [ ] — [коротке завдання]», щоб учитель міг швидко вписати номери сторінок вручну. Залишай порожні квадратні дужки "[ ]" після "с."! (Для підсумкового уроку можна «Повторити §§ ..., с. [ ] — самооцінювання навчальних досягнень.»)
+7. Поле "notes": короткі примітки (наприклад, «Урок узагальнення», «Діагностувальна робота», «Резерв/корекція», або порожній рядок "").
 8. Пиши грамотною, сучасною українською мовою без помилок.`;
       }
 
@@ -1620,6 +1914,48 @@ ${continuityNote}
         return [...s1, ...s2];
       }
 
+      function buildGenericSubjectTemplate(sched) {
+        const subjName = getSelectedSubjectName();
+        const areaCode = getSubjectPreset().areaCode || 'НУШ';
+        const gIdx = Number(state.config.grade) <= 6 ? '6' : '9';
+
+        function buildSem(dates, semester, startSection) {
+          const total = dates.length;
+          return dates.map((d, i) => {
+            const isFirst = i === 0;
+            const isLast = i === total - 1;
+            const gr = [GR_LIST[i % 4]];
+            if (isLast) gr.push(...GR_LIST.filter((x) => !gr.includes(x)));
+            const secNo = startSection + Math.floor((i / Math.max(1, total)) * 3);
+            const lessonInSec = (i % Math.max(1, Math.ceil(total / 3))) + 1;
+            const topic = isFirst
+              ? `Розділ ${secNo}. Вступ до курсу «${subjName}». Ознайомлення з метою та структурою навчання.`
+              : isLast
+                ? `Підсумковий урок за ${semester === 1 ? 'I' : 'II'} семестр. Узагальнення та систематизація знань.`
+                : `Розділ ${secNo}. Тема ${lessonInSec} (${subjName}) — відредагуйте назву уроку.`;
+            return normalizeLesson({
+              semester,
+              date: d.date,
+              topic,
+              learningGoal: isLast
+                ? 'Узагальнити й оцінити власні навчальні досягнення за семестр.'
+                : 'Сформулювати мету уроку та виконати практичні завдання з теми.',
+              expectedResult: `${GR_META[GR_LIST[i % 4]].label} (${gIdx} ${areaCode} ${(i % 4) + 1}.1.1)`,
+              resultGroups: gr,
+              homework: isLast
+                ? `Повторити §§ розділів ${startSection}–${secNo}, с. [ ] — самооцінювання`
+                : `§ ${secNo}.${lessonInSec}, с. [ ] — опрацювати матеріал та виконати завдання`,
+              notes: isLast ? 'Підсумковий урок' : '',
+            });
+          });
+        }
+
+        return [
+          ...buildSem(sched.sem1, 1, 1),
+          ...buildSem(sched.sem2, 2, 4),
+        ];
+      }
+
       function loadOfflineTemplate() {
         const sched = calculateScheduleDates(state.config);
         if (sched.total === 0) {
@@ -1627,11 +1963,13 @@ ${continuityNote}
           return;
         }
         const apply = () => {
-          state.lessons = buildOfflineTemplateLessons(sched, state.config.grade);
+          state.lessons = state.config.subjectKey === 'informatyka'
+            ? buildOfflineTemplateLessons(sched, state.config.grade)
+            : buildGenericSubjectTemplate(sched);
           state.sourceLabel = 'Шаблон (без ШІ)';
           saveDraftNow();
           renderAll();
-          showToast(`Заповнено шаблоном: ${state.lessons.length} уроків (${sched.sem1.length} + ${sched.sem2.length}).`, 'success');
+          showToast(`Заповнено шаблоном (${getSelectedSubjectName()}): ${state.lessons.length} уроків (${sched.sem1.length} + ${sched.sem2.length}).`, 'success');
         };
         if (state.lessons.length > 0) {
           openConfirm('Замінити поточне КТП?', 'Поточні записи в таблиці буде замінено типовим шаблоном під обраний календарний графік.', apply);
@@ -2227,12 +2565,13 @@ ${continuityNote}
         const gr2 = computeGRStats(s2);
         const weekdaysStr = c.weekdays.map((d) => WEEKDAY_FULL[d]).join(', ');
 
+        const subjName = getSelectedSubjectName();
         const aoa = [
-          [`Календарно-тематичне планування з інформатики (${c.grade} клас${Number(c.grade) >= 5 && Number(c.grade) <= 9 ? ', НУШ' : ''}, ${c.academicYear} н.р.)`, '', '', ''],
+          [`Календарно-тематичне планування: ${subjName} (${c.grade} клас${Number(c.grade) >= 5 && Number(c.grade) <= 9 ? ', НУШ' : ''}, ${c.academicYear} н.р.)`, '', '', ''],
           ['Зведена інформація, параметри графіка та баланс груп результатів (ГР1–ГР4)', '', '', ''],
           ['', '', '', ''],
           ['ЗАГАЛЬНІ ПАРАМЕТРИ', '', '', ''],
-          ['Навчальний предмет', 'Інформатика', '', ''],
+          ['Навчальний предмет', subjName, '', ''],
           ['Клас', String(c.grade), '', ''],
           ['Навчальний рік', c.academicYear, '', ''],
           ['Модельна навчальна програма', getSelectedProgramName(), '', ''],
@@ -2339,7 +2678,7 @@ ${continuityNote}
         const c = state.config;
         const normVac = normalizeVacations(c.vacations);
         const colWidths = [6, 14, 34, 32, 36, 16, 30, 20];
-        const titleBase = `Календарно-тематичне планування: Інформатика, ${c.grade} клас (${c.academicYear} н.р.)`;
+        const titleBase = `Календарно-тематичне планування: ${getSelectedSubjectName()}, ${c.grade} клас (${c.academicYear} н.р.)`;
         const subBase = `Модельна програма: ${getSelectedProgramShort()} | ${String(c.hoursPerWeek).replace('.', ',')} год/тиждень | Підручник: ${c.textbook || '—'}`;
 
         // Full year rows
@@ -2426,7 +2765,7 @@ ${continuityNote}
         try {
           const wb = buildWorkbookForExport();
           const yearSlug = String(state.config.academicYear || '2026_2027').replace(/[^\d]+/g, '_');
-          const fileName = `KTP_Informatyka_${state.config.grade}_klas_${yearSlug}.xlsx`;
+          const fileName = `KTP_${getSubjectSlug()}_${state.config.grade}_klas_${yearSlug}.xlsx`;
           XLSX.writeFile(wb, fileName);
           showToast(`Файл «${fileName}» завантажено!`, 'success');
         } catch (err) {
@@ -2469,11 +2808,36 @@ ${continuityNote}
         });
 
         // Curriculum inputs
+        document.getElementById('cfg-subject').addEventListener('change', (e) => {
+          state.config.subjectKey = e.target.value;
+          const customSubjEl = document.getElementById('cfg-subject-custom');
+          customSubjEl.classList.toggle('hidden', e.target.value !== 'custom');
+          syncGRLabelsForSubject();
+          populateProgramOptions();
+          const progs = getSubjectPreset().programs || {};
+          const p = progs[state.config.programKey];
+          if (p) {
+            state.config.textbook = `${getSelectedSubjectName()}. ${state.config.grade} клас (${p.short})`;
+          } else {
+            state.config.textbook = '';
+          }
+          document.getElementById('cfg-textbook').value = state.config.textbook;
+          scheduleSave();
+          renderAll();
+        });
+
+        document.getElementById('cfg-subject-custom').addEventListener('input', (e) => {
+          state.config.subjectCustom = e.target.value;
+          scheduleSave();
+          updatePrintHeader();
+        });
+
         document.getElementById('cfg-grade').addEventListener('change', (e) => {
           state.config.grade = e.target.value;
-          const p = PROGRAMS[state.config.programKey];
+          const progs = getSubjectPreset().programs || {};
+          const p = progs[state.config.programKey];
           if (p) {
-            state.config.textbook = `Інформатика. ${state.config.grade} клас (${p.short})`;
+            state.config.textbook = `${getSelectedSubjectName()}. ${state.config.grade} клас (${p.short})`;
             document.getElementById('cfg-textbook').value = state.config.textbook;
           }
           scheduleSave();
@@ -2490,9 +2854,10 @@ ${continuityNote}
           state.config.programKey = e.target.value;
           const customEl = document.getElementById('cfg-program-custom');
           customEl.classList.toggle('hidden', e.target.value !== 'custom');
-          const p = PROGRAMS[e.target.value];
+          const progs = getSubjectPreset().programs || {};
+          const p = progs[e.target.value];
           if (p) {
-            state.config.textbook = `Інформатика. ${state.config.grade} клас (${p.short})`;
+            state.config.textbook = `${getSelectedSubjectName()}. ${state.config.grade} клас (${p.short})`;
             document.getElementById('cfg-textbook').value = state.config.textbook;
           }
           scheduleSave();
